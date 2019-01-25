@@ -1,6 +1,6 @@
 # macro expansion example
 ## PROBE(stap, benchmark__start);
-ifdef __ASSEMBLER__
+ifdef __ASSEMBLER__ && x86_64 && _SDT_ASM_SECTION_AUTOGROUP_SUPPORT && __LP64__
 
 ```
 PROBE(stap, benchmark__start)
@@ -16,20 +16,29 @@ _SDT_ASM_BODY(stap, benchmark__start, _SDT_ASM_STRING_1, (_SDT_DEPAREN_0 ()))
 _SDT_ASM_BASE
   |
  \|/
-_SDT_ASM_1(990:   _SDT_NOP)
-_SDT_ASM_3(       .pushsection .note.stapsdt,_SDT_ASM_AUTOGROUP,"note")
+_SDT_ASM_1(990:   nop)
+_SDT_ASM_3(       .pushsection .note.stapsdt, ?, "note")
 _SDT_ASM_1(       .balign 4)
-_SDT_ASM_3(       .4byte 992f-991f, 994f-993f, _SDT_NOTE_TYPE)
-_SDT_ASM_1(991:   .asciz _SDT_NOTE_NAME)
+_SDT_ASM_3(       .4byte 992f-991f, 994f-993f, 3)
+_SDT_ASM_1(991:   .asciz "stapsdt")
 _SDT_ASM_1(992:   .balign 4)
-_SDT_ASM_1(993:   _SDT_ASM_ADDR 990b)
-_SDT_ASM_1(       _SDT_ASM_ADDR _.stapsdt.base)
-_SDT_SEMAPHORE(provider,name)
-_SDT_ASM_STRING(provider)
-_SDT_ASM_STRING(name)
-pack_args args
+_SDT_ASM_1(993:   .8byte 990b)
+_SDT_ASM_1(       .8byte _.stapsdt.base)
+_SDT_SEMAPHORE(stap,benchmark__start)
+_SDT_ASM_STRING(stap)
+_SDT_ASM_STRING(benchmark__start)
+_SDT_ASM_STRING_1()
 _SDT_ASM_1(994:   .balign 4)
 _SDT_ASM_1(       .popsection)
+
+_SDT_ASM_1(.ifndef _.stapsdt.base)
+_SDT_ASM_5(       .pushsection .stapsdt.base,"aG","progbits", .stapsdt.base,comdat)
+_SDT_ASM_1(       .weak _.stapsdt.base)
+_SDT_ASM_1(       .hidden _.stapsdt.base)
+_SDT_ASM_1(       _.stapsdt.base: .space 1)
+_SDT_ASM_2(       .size _.stapsdt.base, 1)
+_SDT_ASM_1(       .popsection)
+_SDT_ASM_1(.endif)
 
 ```
 
