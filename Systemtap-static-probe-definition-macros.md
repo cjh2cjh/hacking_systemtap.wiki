@@ -1,3 +1,38 @@
+# macro expansion example
+## PROBE(stap, benchmark__start);
+ifdef __ASSEMBLER__
+
+```
+PROBE(stap, benchmark__start)
+  |
+ \|/
+STAP_PROBE(stap, benchmark__start)
+  |
+ \|/
+_SDT_PROBE(stap, benchmark__start, 0, ())
+  |
+ \|/
+_SDT_ASM_BODY(stap, benchmark__start, _SDT_ASM_STRING_1, (_SDT_DEPAREN_0 ()))
+_SDT_ASM_BASE
+  |
+ \|/
+_SDT_ASM_1(990:   _SDT_NOP)
+_SDT_ASM_3(       .pushsection .note.stapsdt,_SDT_ASM_AUTOGROUP,"note")
+_SDT_ASM_1(       .balign 4)
+_SDT_ASM_3(       .4byte 992f-991f, 994f-993f, _SDT_NOTE_TYPE)
+_SDT_ASM_1(991:   .asciz _SDT_NOTE_NAME)
+_SDT_ASM_1(992:   .balign 4)
+_SDT_ASM_1(993:   _SDT_ASM_ADDR 990b)
+_SDT_ASM_1(       _SDT_ASM_ADDR _.stapsdt.base)
+_SDT_SEMAPHORE(provider,name)
+_SDT_ASM_STRING(provider)
+_SDT_ASM_STRING(name)
+pack_args args
+_SDT_ASM_1(994:   .balign 4)
+_SDT_ASM_1(       .popsection)
+
+```
+
 # includes/stap-probe.h
 ## PROBE(provider,probe)
 if defined ENABLE_SDT_PROBES
