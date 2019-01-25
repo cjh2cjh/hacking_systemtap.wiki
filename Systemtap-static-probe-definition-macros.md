@@ -28,9 +28,23 @@ if defined \_\_ASSEMBLER\_\_
 * [_SDT_ASM_BODY](#_sdt_asm_bodyprovider-name-pack_args-args)(provider, name, [_SDT_ASM_STRING_1](#_sdt_asm_string_1), ([_SDT_DEPAREN_\#\#n](#_sdt_deparen_0) arglist)) [_SDT_ASM_BASE](#_sdt_asm_base)
 
 otherwise
-* do { __asm__ __volatile__ ([_SDT_ASM_BODY](#_sdt_asm_bodyprovider-name-pack_args-args)(provider, name, _SDT_ASM_ARGS, (n)):: _SDT_ASM_OPERANDS_##n arglist); __asm__ __volatile__ (_SDT_ASM_BASE); } while (0)
+* do { __asm__ __volatile__ ([_SDT_ASM_BODY](#_sdt_asm_bodyprovider-name-pack_args-args)(provider, name, [_SDT_ASM_ARGS](#_SDT_ASM_ARGSn), (n)):: _SDT_ASM_OPERANDS_##n arglist); __asm__ __volatile__ ([_SDT_ASM_BASE](#_SDT_ASM_BASE)); } while (0)
 
 ## _SDT_ASM_BODY(provider, name, pack_args, args)
+* [_SDT_ASM_1](#_SDT_ASM_1x)(990:	[_SDT_NOP](#_SDT_NOP))
+* _SDT_ASM_3(		.pushsection .note.stapsdt,_SDT_ASM_AUTOGROUP,"note")
+* [_SDT_ASM_1](#_SDT_ASM_1x)(		.balign 4)
+* _SDT_ASM_3(		.4byte 992f-991f, 994f-993f, _SDT_NOTE_TYPE)
+* _SDT_ASM_1(991:	.asciz _SDT_NOTE_NAME)
+* _SDT_ASM_1(992:	.balign 4)
+* _SDT_ASM_1(993:	_SDT_ASM_ADDR 990b)
+* _SDT_ASM_1(		_SDT_ASM_ADDR _.stapsdt.base)
+* _SDT_SEMAPHORE(provider,name)
+* _SDT_ASM_STRING(provider)
+* _SDT_ASM_STRING(name)
+* pack_args args
+* _SDT_ASM_1(994:	.balign 4)
+* _SDT_ASM_1(		.popsection)
 
 ## _SDT_ASM_STRING_1
 if defined \_\_ASSEMBLER\_\_
@@ -95,4 +109,35 @@ if defined __i386__
 
 otherwise
 * %[id]
+
+## _SDT_ASM_1(x)
+if defined \_\_ASSEMBLER\_\_
+* x;
+
+otherwise
+* [_SDT_S(x)](#_SDT_Sx) "\n"
+
+## _SDT_NOP
+if defined(__ia64__) || defined(__s390__) || defined(__s390x__)
+* nop 0
+
+otherwise
+* nop
+
+## _SDT_ASM_OPERANDS_0()
+* [__sdt_dummy] "g" (0)
+
+## _SDT_ASM_OPERANDS_1(arg1)
+* _SDT_ARG(1, arg1)
+
+## _SDT_ASM_OPERANDS_2(arg1, arg2)
+* [_SDT_ASM_OPERANDS_1(arg1)](#_SDT_ASM_OPERANDS_1arg1), _SDT_ARG(2, arg2)
+
+## _SDT_ARG(n, x)
+if defined \_\_ASSEMBLER\_\_
+* nothing
+
+otherwise
+* [[_SDT_S](#_SDT_Sx)##n] "n" ((_SDT_ARGSIGNED (x) ? 1 : -1) * (int) _SDT_ARGSIZE (x)),
+* [_SDT_A##n] _SDT_ARG_CONSTRAINT_STRING (STAP_SDT_ARG_CONSTRAINT) (_SDT_ARGVAL (x))
 
