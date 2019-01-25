@@ -1,6 +1,6 @@
 # macro expansion example
 ## PROBE(stap, benchmark__start);
-ifdef __ASSEMBLER__ && x86_64 && _SDT_ASM_SECTION_AUTOGROUP_SUPPORT && __LP64__
+ifdef __ASSEMBLER__ && x86_64 && _SDT_ASM_SECTION_AUTOGROUP_SUPPORT && __LP64__ && !_SDT_HAS_SEMAPHORES
 
 ```
 PROBE(stap, benchmark__start)
@@ -39,7 +39,31 @@ _SDT_ASM_1(       _.stapsdt.base: .space 1)
 _SDT_ASM_2(       .size _.stapsdt.base, 1)
 _SDT_ASM_1(       .popsection)
 _SDT_ASM_1(.endif)
+  |
+ \|/
+990:   nop;
+       .pushsection .note.stapsdt, ?, "note";
+       .balign 4;
+       .4byte 992f-991f, 994f-993f, 3;
+991:   .asciz "stapsdt";
+992:   .balign 4;
+993:   .8byte 990b;
+       .8byte _.stapsdt.base;
+       .8byte 0;
+       .asciz #stap;
+       .asciz #benchmark__start;
+       .asciz #;
+994:   .balign 4;
+       .popsection;
 
+.ifndef _.stapsdt.base;
+       .pushsection .stapsdt.base,"aG","progbits", .stapsdt.base,comdat;
+       .weak _.stapsdt.base;
+       .hidden _.stapsdt.base;
+       _.stapsdt.base: .space 1;
+       .size _.stapsdt.base, 1;
+       .popsection;
+.endif
 ```
 
 # includes/stap-probe.h
