@@ -101,32 +101,32 @@ do {
  \|/
 do {
   __asm__ __volatile__ (
-    _SDT_ASM_1(990:   nop)
-    _SDT_ASM_3(       .pushsection .note.stapsdt,"?","note")
-    _SDT_ASM_1(       .balign 4)
-    _SDT_ASM_3(       .4byte 992f-991f, 994f-993f, 3)
-    _SDT_ASM_1(991:   .asciz "stapsdt")
-    _SDT_ASM_1(992:   .balign 4)
-    _SDT_ASM_1(993:   .8byte 990b)
-    _SDT_ASM_1(       .8byte _.stapsdt.base)
-    _SDT_ASM_1(       .8byte 0)
-    _SDT_ASM_STRING(stap)
-    _SDT_ASM_STRING(benchmark__start)
-    _SDT_ASM_ARGS (0)
-    _SDT_ASM_1(994:   .balign 4)
-    _SDT_ASM_1(       .popsection)
+    #990:   nop "\n"
+    #       .pushsection .note.stapsdt "," #"?" "," #"note" "\n"
+    #       .balign 4 "\n"
+    #       .4byte 992f-991f "," #994f-993f "," #3 "\n"
+    #991:   .asciz "stapsdt" "\n"
+    #992:   .balign 4 "\n"
+    #993:   .8byte 990b "\n"
+    #       .8byte _.stapsdt.base "\n"
+    #       .8byte 0 "\n"
+    #       .asciz #stap "\n"
+    #       .asciz #benchmark__start "\n"
+    #       .asciz # "\n"
+    #994:   .balign 4 "\n"
+    #       .popsection "\n"
     :: [__sdt_dummy] "g" (0)
   );
 
   __asm__ __volatile__ (
-    _SDT_ASM_1(.ifndef _.stapsdt.base)
-    _SDT_ASM_5(       .pushsection .stapsdt.base,"aG","progbits",.stapsdt.base,comdat)
-    _SDT_ASM_1(       .weak _.stapsdt.base)
-    _SDT_ASM_1(       .hidden _.stapsdt.base)
-    _SDT_ASM_1(      _.stapsdt.base: .space 1)
-    _SDT_ASM_2(       .size _.stapsdt.base, 1)
-    _SDT_ASM_1(       .popsection)
-    _SDT_ASM_1(.endif)
+    #.ifndef _.stapsdt.base "\n"
+    #       .pushsection .stapsdt.base "," #"aG" "," #"progbits" "," #.stapsdt.base "," #comdat "\n"
+    #       .weak _.stapsdt.base "\n"
+    #       .hidden _.stapsdt.base "\n"
+    #      _.stapsdt.base: .space 1 "\n"
+    #       .size _.stapsdt.base "," #1 "\n"
+    #       .popsection "\n"
+    #.endif "\n"
   );
 } while (0)
 ```
