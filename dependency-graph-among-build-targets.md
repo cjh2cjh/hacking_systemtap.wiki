@@ -120,7 +120,7 @@ oldinclude_HEADERS = includes/sys/sdt.h includes/sys/sdt-config.h
 prerequisites
 * [$(stap_OBJECTS)](#stap_OBJECTS)
 * [$(stap_DEPENDENCIES)](#stap_DEPENDENCIES)
-* [$(EXTRA_stap_DEPENDENCIES)](#EXTRA_stap_DEPENDENCIES)
+* [$(EXTRA_stap_DEPENDENCIES)](#EXTRA_stap_DEPENDENCIES) --- nothing
 
 recipe
 ```
@@ -401,6 +401,11 @@ is in the form of preprocessed source code, which is sent to the standard output
 Input files that don’t require preprocessing are ignored.
 ```
 
+[Back To TOC](#table-of-main-targets)
+
 # $(stap_DEPENDENCIES)
+```
+stap_DEPENDENCIES = $(am__append_27) --- nothing
+```
 
 [Back To TOC](#table-of-main-targets)
