@@ -235,8 +235,71 @@ am__objects_2 = stap-bpf-base.$(OBJEXT) \
     stap-bpf-translate.$(OBJEXT) \
     stap-bpf-opt.$(OBJEXT)
 ```
+* [stap-main.o](#stap-maino)
+
 
 [Back To TOC](#table-of-main-targets)
+
+# stap-main.o
+prerequisites
+* main.cxx
+
+recipe
+```
+$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(stap_CPPFLAGS) \
+  $(CPPFLAGS) $(stap_CXXFLAGS) $(CXXFLAGS) \
+  -MT stap-main.o -MD -MP -MF $(DEPDIR)/stap-main.Tpo \
+  -c -o stap-main.o \
+  `test -f 'main.cxx' || echo '$(srcdir)/'`main.cxx
+AM_V_CXX = $(am__v_CXX_$(V))
+am__v_CXX_ = $(am__v_CXX_$(AM_DEFAULT_VERBOSITY))
+am__v_CXX_0 = @echo "  CXX     " $@;
+am__v_CXX_1 =
+AM_DEFAULT_VERBOSITY = 0
+CXX = g++ -std=c++11
+DEFS = -DHAVE_CONFIG_H
+DEFAULT_INCLUDES = -I. -I$(srcdir)
+INCLUDES --- nothing
+stap_CPPFLAGS = $(AM_CPPFLAGS) -DSTAP_SDT_V2 \
+    $(am__append_12) $(am__append_18) \
+    $(am__append_23)
+AM_CPPFLAGS = -DBINDIR='"$(bindir)"' \
+          -DSYSCONFDIR='"$(sysconfdir)"' \
+          -DPKGDATADIR='"$(pkgdatadir)"' \
+          -DPKGLIBDIR='"$(pkglibexecdir)"' \
+          -DLOCALEDIR='"$(localedir)"' \
+              -DDOCDIR='"$(docdir)"' \
+              -DPYEXECDIR='"$(pyexecdir)"' \
+              -DPY3EXECDIR='"$(py3execdir)"' \
+          -I$(srcdir)/includes -I$(builddir)/includes/sys
+am__append_12, am__append_18, am__append_23 --- nothing
+CPPFLAGS --- nothing
+stap_CXXFLAGS = $(AM_CXXFLAGS) $(am__append_11) $(am__append_17)
+AM_CXXFLAGS = -Wall -Wextra -Werror
+am__append_11 --- nothing
+am__append_17 --- nothing
+CXXFLAGS = -fstack-protector-all -D_FORTIFY_SOURCE=2 -g -O2
+DEPDIR = .deps
+thus the whole command is like:
+g++ -std=c++11 -DHAVE_CONFIG_H -I. -I$(srcdir) -DBINDIR='"$(bindir)"' \
+    -DSYSCONFDIR='"$(sysconfdir)"' \
+    -DPKGDATADIR='"$(pkgdatadir)"' \
+    -DPKGLIBDIR='"$(pkglibexecdir)"' \
+    -DLOCALEDIR='"$(localedir)"' \
+    -DDOCDIR='"$(docdir)"' \
+    -DPYEXECDIR='"$(pyexecdir)"' \
+    -DPY3EXECDIR='"$(py3execdir)"' \
+    -I$(srcdir)/includes -I$(builddir)/includes/sys \
+    -DSTAP_SDT_V2 \
+    -Wall -Wextra -Werror \
+    -fstack-protector-all -D_FORTIFY_SOURCE=2 -g -O2 \
+    -MT stap-main.o -MD -MP -MF .deps/stap-main.Tpo \
+    -c -o stap-main.o \
+    `test -f 'main.cxx' || echo '$(srcdir)/'`main.cxx
+
+$(AM_V_at)$(am__mv) $(DEPDIR)/stap-main.Tpo $(DEPDIR)/stap-main.Po
+
+```
 
 # $(stap_DEPENDENCIES)
 
