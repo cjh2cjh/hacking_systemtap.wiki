@@ -1,3 +1,7 @@
+# table of content
+* [macro expansion example](#macro-expansion-example)
+* [notes](#notes)
+
 # macro expansion example
 ## PROBE(stap, benchmark__start);
 ### case 1
@@ -131,4 +135,9 @@ do {
 } while (0)
 ```
 
+# notes
+## about \_\_ASSEMBLER__
+> This macro is defined with value 1 when preprocessing assembly language.
+
+[Back To TOC](#table-of-content)
 
