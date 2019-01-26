@@ -141,3 +141,8 @@ do {
 
 [Back To TOC](#table-of-content)
 
+## about \_\_LP64__ (\_LP64)
+> These macros are defined, with value 1, if (and only if) the compilation is for a
+target where long int and pointer both use 64-bits and int uses 32-bit.
+
+[Back To TOC](#table-of-content)
