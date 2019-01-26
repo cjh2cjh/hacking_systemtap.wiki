@@ -1,6 +1,13 @@
 # macro expansion example
 ## PROBE(stap, benchmark__start);
-ifdef __ASSEMBLER__ && x86_64 && _SDT_ASM_SECTION_AUTOGROUP_SUPPORT && __LP64__ && !_SDT_HAS_SEMAPHORES
+if following macros are true
+* \_\_ASSEMBLER__ 
+* !\_\_ia64__
+* !\_\_s390__
+* !\_\_s390x__ 
+* \_SDT_ASM_SECTION_AUTOGROUP_SUPPORT 
+* \_\_LP64__
+* !_SDT_HAS_SEMAPHORES
 
 ```
 PROBE(stap, benchmark__start)
