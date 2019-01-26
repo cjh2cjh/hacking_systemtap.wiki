@@ -1,5 +1,6 @@
 # macro expansion example
 ## PROBE(stap, benchmark__start);
+### case 1
 if following macros are true
 * \_\_ASSEMBLER__ 
 * !\_\_ia64__
@@ -24,7 +25,7 @@ _SDT_ASM_BASE
   |
  \|/
 _SDT_ASM_1(990:   nop)
-_SDT_ASM_3(       .pushsection .note.stapsdt, ?, "note")
+_SDT_ASM_3(       .pushsection .note.stapsdt, "?", "note")
 _SDT_ASM_1(       .balign 4)
 _SDT_ASM_3(       .4byte 992f-991f, 994f-993f, 3)
 _SDT_ASM_1(991:   .asciz "stapsdt")
@@ -71,6 +72,63 @@ _SDT_ASM_1(.endif)
        .size _.stapsdt.base, 1;
        .popsection;
 .endif
+```
+
+### case 2
+if following macros are true
+* !\_\_ASSEMBLER__
+* !\_\_ia64__
+* !\_\_s390__
+* !\_\_s390x__
+* \_SDT_ASM_SECTION_AUTOGROUP_SUPPORT 
+* \_\_LP64__
+* !_SDT_HAS_SEMAPHORES
+```
+PROBE(stap, benchmark__start)
+  |
+ \|/
+STAP_PROBE(stap, benchmark__start)
+  |
+ \|/
+_SDT_PROBE(stap, benchmark__start, 0, ())
+  |
+ \|/
+do {
+  __asm__ __volatile__ (_SDT_ASM_BODY(stap, benchmark__start, _SDT_ASM_ARGS, (0)) :: _SDT_ASM_OPERANDS_0 ());
+  __asm__ __volatile__ (_SDT_ASM_BASE);
+} while (0)
+  |
+ \|/
+do {
+  __asm__ __volatile__ (
+    _SDT_ASM_1(990:   nop)
+    _SDT_ASM_3(       .pushsection .note.stapsdt,"?","note")
+    _SDT_ASM_1(       .balign 4)
+    _SDT_ASM_3(       .4byte 992f-991f, 994f-993f, 3)
+    _SDT_ASM_1(991:   .asciz "stapsdt")
+    _SDT_ASM_1(992:   .balign 4)
+    _SDT_ASM_1(993:   .8byte 990b)
+    _SDT_ASM_1(       .8byte _.stapsdt.base)
+    _SDT_ASM_1(       .8byte 0)
+    _SDT_ASM_STRING(stap)
+    _SDT_ASM_STRING(benchmark__start)
+    _SDT_ASM_ARGS (0)
+    _SDT_ASM_1(994:   .balign 4)
+    _SDT_ASM_1(       .popsection)
+    :: [__sdt_dummy] "g" (0)
+  );
+
+  __asm__ __volatile__ (
+    _SDT_ASM_1(.ifndef _.stapsdt.base)
+    _SDT_ASM_5(       .pushsection .stapsdt.base,"aG","progbits",.stapsdt.base,comdat)
+    _SDT_ASM_1(       .weak _.stapsdt.base)
+    _SDT_ASM_1(       .hidden _.stapsdt.base)
+    _SDT_ASM_1(      _.stapsdt.base: .space 1)
+    _SDT_ASM_2(       .size _.stapsdt.base, 1)
+    _SDT_ASM_1(       .popsection)
+    _SDT_ASM_1(.endif)
+  );
+} while (0)
 ```
 
 # includes/stap-probe.h
