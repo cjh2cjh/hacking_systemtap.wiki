@@ -298,7 +298,107 @@ g++ -std=c++11 -DHAVE_CONFIG_H -I. -I$(srcdir) -DBINDIR='"$(bindir)"' \
     `test -f 'main.cxx' || echo '$(srcdir)/'`main.cxx
 
 $(AM_V_at)$(am__mv) $(DEPDIR)/stap-main.Tpo $(DEPDIR)/stap-main.Po
+AM_V_at = $(am__v_at_$(V))
+am__v_at_ = $(am__v_at_$(AM_DEFAULT_VERBOSITY))
+am__v_at_0 = @
+am__v_at_1 =
+AM_DEFAULT_VERBOSITY = 0
+am__mv = mv -f
+thus the whole command is like:
+mv -f .deps/stap-main.Tpo .deps/stap-main.Po
+```
 
+about '-std'
+```
+-std
+Determine the language standard. c++11, The 2011 ISO C++ standard plus amendments.
+```
+
+about '-Wall', '-Wextra', '-Werror'
+```
+-Wall 
+Turns on all optional warnings which are desirable for normal code. At present
+this is ‘-Wcomment’, ‘-Wtrigraphs’, ‘-Wmultichar’ and a warning about integer
+promotion causing a change of sign in #if expressions. Note that many of the
+preprocessor’s warnings are on by default and have no options to control them.
+
+-Wextra
+This enables some extra warning flags that are not enabled by ‘-Wall’. (This
+option used to be called ‘-W’. The older name is still supported, but the newer
+name is more descriptive.)
+-Wclobbered
+-Wempty-body
+-Wignored-qualifiers
+-Wmissing-field-initializers
+-Wmissing-parameter-type (C only)
+-Wold-style-declaration (C only)
+-Woverride-init
+-Wsign-compare
+-Wtype-limits
+-Wuninitialized
+-Wunused-parameter (only with ‘-Wunused’ or ‘-Wall’)
+
+-Werror 
+Make all warnings into hard errors. Source code which triggers warnings will
+be rejected.
+```
+
+about '-fstack-protector-all'
+```
+-fstack-protector
+Emit extra code to check for buffer overflows, such as stack smashing attacks.
+This is done by adding a guard variable to functions with vulnerable objects.
+This includes functions that call alloca, and functions with buffers larger than
+8 bytes. The guards are initialized when a function is entered and then checked
+when the function exits. If a guard check fails, an error message is printed and
+the program exits.
+
+-fstack-protector-all
+Like ‘-fstack-protector’ except that all functions are protected.
+```
+
+about '-MT', '-MD', '-MP', '-MF'
+```
+-MT target
+Change the target of the rule emitted by dependency generation. By default
+CPP takes the name of the main input file, deletes any directory components
+and any file suffix such as ‘.c’, and appends the platform’s usual object suffix.
+The result is the target.
+An ‘-MT’ option will set the target to be exactly the string you specify. If you
+want multiple targets, you can specify them as a single argument to ‘-MT’, or
+use multiple ‘-MT’ options.
+
+-MF file 
+When used with ‘-M’ or ‘-MM’, specifies a file to write the dependencies to. If
+no ‘-MF’ switch is given the preprocessor sends the rules to the same place it
+would have sent preprocessed output.
+When used with the driver options ‘-MD’ or ‘-MMD’, ‘-MF’ overrides the default
+dependency output file.
+
+-MD 
+‘-MD’ is equivalent to ‘-M -MF file’, except that ‘-E’ is not implied. The driver
+determines file based on whether an ‘-o’ option is given. If it is, the driver uses
+its argument but with a suffix of ‘.d’, otherwise it takes the name of the input
+file, removes any directory components and suffix, and applies a ‘.d’ suffix.
+If ‘-MD’ is used in conjunction with ‘-E’, any ‘-o’ switch is understood to specify
+the dependency output file, but if used without ‘-E’, each
+‘-o’ is understood to specify a target object file.
+Since ‘-E’ is not implied, ‘-MD’ can be used to generate a dependency output
+file as a side-effect of the compilation process.
+
+-MP 
+This option instructs CPP to add a phony target for each dependency other
+than the main file, causing each to depend on nothing. These dummy rules
+work around errors make gives if you remove header files without updating the
+‘Makefile’ to match.
+This is typical output:
+test.o: test.c test.h
+test.h:
+
+-E 
+Stop after the preprocessing stage; do not run the compiler proper. The output
+is in the form of preprocessed source code, which is sent to the standard output.
+Input files that don’t require preprocessing are ignored.
 ```
 
 # $(stap_DEPENDENCIES)
