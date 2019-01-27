@@ -329,5 +329,30 @@ Here it stores the name of the probe.
 ```
 ".asciz \"%n[_SDT_S1]@%[_SDT_A1]\"" "\n"
 ```
+Here it stores the arguments of the probe. All arguments are encoded in a string. If the string is empty or ":", there are no arguments. If the string contains a sequence of arguments, each argument is seperated by a whitespace, and each argument's format is 'N@OP', where 'N' is the size of the argument(number of bytes) and 'OP' stores the content of the argument. 
+
+'N' can be omitted. If 'N' is present, it can contain following values:
+* 1, 8 bits unsigned
+* -1, 8 bits signed
+* 2, 16 bits unsigned
+* -2, 16 bits signed
+* 4, 32 bits unsigned
+* -4, 32 bits signed
+* 8, 64 bits unsigned
+* -8, 64 bits signed
+
+'OP' mostly is the name of a register, such '%r14'.
+
+'_SDT_S1' is the symbolic name that references to one operand of the asm. '%n[_SDT_S1]' reference the operand and 'n' means that the operand is an immediate integer with a known numeric value. '%[_SDT_A1]' reference another operand.
+
+```
+[_SDT_A1] "nor" ((i))
+```
+Here "nor" is the constraints for operand '_SDT_A1'. 'n' means an immediate integer operand with a known numeric value is allowed. 'o' means a memory operand is allowed, but only if the address is offsettable. 'r' means a register operand is allowed provided that it is in a general register.
+
+```
+".pushsection .stapsdt.base" "," "\"aG\"" "," "\"progbits\"" "," ".stapsdt.base" "," "comdat" "\n"
+```
+Flags 'a' means that the section '.stapsdt.base' is allocatable. Flags 'G' means that the section '.stapsdt.base' is a member of a section group that named '.stapsdt.base'. 'progbits' means that the section '.stapsdt.base' contains data. 'comdat' indicates that only one copy of the section '.stapsdt.base' should be retained
 
 [Back To TOC](#table-of-content)
