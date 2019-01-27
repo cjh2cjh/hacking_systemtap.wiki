@@ -202,6 +202,7 @@ do {
 * [\_\_ASSEMBLER__](#about-__ASSEMBLER__)
 * [\_\_LP64__](#about-__LP64__-_LP64)
 * [\_\_asm__](#about-__asm__)
+* [-pedantic](#about--pedantic-Wpedantic)
 
 ## about \_\_ASSEMBLER__
 > This macro is defined with value 1 when preprocessing assembly language.
@@ -225,6 +226,14 @@ a program compiled with ‘-std=c99’ or ‘-std=c11’).
 inline.
 
 > ‘-pedantic’ and other options cause warnings for many GNU C extensions. You can prevent such warnings within one expression by writing \_\_extension__ before the expression. \_\_extension__ has no effect aside from this.
+
+[Back To TOC](#table-of-content)
+
+## about -pedantic/-Wpedantic
+> -pedantic, Issue all the warnings demanded by strict ISO C and ISO C++; reject all programs that use forbidden extensions, and some other programs that do not follow ISO C and ISO C++. For ISO C, follows the version of the ISO C standard specified by any ‘-std’ option used.
+
+> -Wpedantic, does not cause warning messages for use of the alternate keywords whose names begin and end with ‘__’. Pedantic warnings are also disabled in the expression that follows __extension__. However, only system header files
+should use these escape routes; application programs should avoid them.
 
 [Back To TOC](#table-of-content)
 
