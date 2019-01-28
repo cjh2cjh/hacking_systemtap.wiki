@@ -19,6 +19,6 @@ struct stapfile
 ```
 
 * 'name', the name of the .stp/.stpm file.
-* 'probes', all probes defined in the .stp/.stpm file.
+* '[probes][probe]', all probes defined in the .stp/.stpm file.
 
-
+[probe]: https://github.com/cjh2cjh/hacking_systemtap/wiki/probe(struct)
