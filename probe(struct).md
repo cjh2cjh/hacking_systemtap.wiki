@@ -1,5 +1,11 @@
-This struct is used to present a probe.
 
+
+
+
+
+
+# probe
+This struct is used to present a probe.
 ```
 struct probe
 {
@@ -31,5 +37,17 @@ private:
 
   probe (const probe&);
   probe& operator = (const probe&);                                                           
+};
+```
+
+# probe_alias
+It represents another name of a probe.
+```
+struct probe_alias: public probe
+{
+  probe_alias(std::vector<probe_point*> const & aliases);
+  std::vector<probe_point*> alias_names;
+  virtual void printsig (std::ostream &o) const;
+  bool epilogue_style;
 };
 ```
