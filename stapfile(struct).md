@@ -20,5 +20,7 @@ struct stapfile
 
 * 'name', the name of the .stp/.stpm file.
 * '[probes][probe]', all probes defined in the .stp/.stpm file.
+* '[aliases][probe_alias]', all probe alias defined in the .stp/.stpm file.
 
-[probe]: https://github.com/cjh2cjh/hacking_systemtap/wiki/probe(struct)
+[probe]: https://github.com/cjh2cjh/hacking_systemtap/wiki/probe(struct)#probe
+[probe_alias]: https://github.com/cjh2cjh/hacking_systemtap/wiki/probe(struct)#probe_alias
