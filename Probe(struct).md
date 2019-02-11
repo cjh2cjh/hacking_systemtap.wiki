@@ -12,6 +12,7 @@
 * [binary_expression](#binary_expression)
 * [unary_expression](#unary_expression)
 * [pre_crement](#pre_crement)
+* [post_crement](#post_crement)
 * [probe](#probe)
 * [probe_alias](#probe_alias)
 * [probe_point](#probe_point)
@@ -235,6 +236,17 @@ struct unary_expression: public expression
 ```
 struct pre_crement: public unary_expression
 {
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# post_crement
+```
+struct post_crement: public unary_expression
+{
+  void print (std::ostream& o) const;
   void visit (visitor* u);
 };
 ```
