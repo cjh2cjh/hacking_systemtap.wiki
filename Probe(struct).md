@@ -4,6 +4,14 @@
 * [exp_type_details](#exp_type_details)
 * [exp_type_ptr](#exp_type_ptr)
 * [visitable](#visitable)
+* [expression](#expression)
+* [literal](#literal)
+* [literal_string](#literal_string)
+* [literal_number](#literal_number)
+* [embedded_expr](#embedded_expr)
+* [binary_expression](#binary_expression)
+* [unary_expression](#unary_expression)
+* [pre_crement](#pre_crement)
 * [probe](#probe)
 * [probe_alias](#probe_alias)
 * [probe_point](#probe_point)
@@ -119,6 +127,115 @@ typedef std::shared_ptr<exp_type_details> exp_type_ptr;
 struct visitable
 {
   virtual ~visitable ();
+};
+```
+
+[back to toc](#table-of-content)
+
+# expression
+```
+struct expression : public visitable
+{
+  exp_type type;
+  exp_type_ptr type_details;
+  const token* tok;
+  expression ();
+  virtual ~expression ();
+  // NB: this pretty-printer function must generate such text that
+  // allows distinguishing operationally-different instances.  During
+  // stap -p2/-p3, function bodies with identical pretty-printed
+  // bodies may be duplicate-eliminated.  So print any relevant member
+  // variables somehow.
+  virtual void print (std::ostream& o) const = 0;
+  virtual void visit (visitor* u) = 0;
+  virtual bool is_symbol(symbol *& sym_out);
+};
+```
+
+[back to toc](#table-of-content)
+
+# literal
+```
+struct literal: public expression
+{
+};
+```
+
+[back to toc](#table-of-content)
+
+# literal_string
+```
+struct literal_string: public literal
+{
+  interned_string value;
+  literal_string (interned_string v);
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# literal_number
+```
+struct literal_number: public literal
+{
+  int64_t value;
+  bool print_hex;
+  literal_number (int64_t v, bool hex=false);
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# embedded_expr
+```
+struct embedded_expr: public expression
+{
+  interned_string code;
+  bool tagged_p (const char *tag) const;
+  bool tagged_p (const interned_string& tag) const;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# binary_expression
+```
+struct binary_expression: public expression
+{
+  expression* left;
+  interned_string op;
+  expression* right;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# unary_expression
+```
+struct unary_expression: public expression
+{
+  interned_string op;
+  expression* operand;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# pre_crement
+```
+struct pre_crement: public unary_expression
+{
+  void visit (visitor* u);
 };
 ```
 
