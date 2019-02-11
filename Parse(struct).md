@@ -6,6 +6,7 @@
 * [token](#token)
 * [macro_ctx](#macro_ctx)
 * [macrodecl](#macrodecl)
+* [parse_flag](#parse_flag)
 
 # source_loc
 It represents a location within a source tap file
@@ -104,6 +105,20 @@ struct macrodecl {
   macrodecl () : tok(0), context(ctx_local) { }
   virtual ~macrodecl ();
 };
+```
+
+[back to toc](#table-of-content)
+
+# parse_flag
+```
+enum parse_flag
+  {
+    pf_guru = 1,
+    pf_no_compatible = 2,
+    pf_squash_errors = 4,
+    pf_user_file = 8,
+    pf_auto_path = 16, 
+  };
 ```
 
 [back to toc](#table-of-content)
