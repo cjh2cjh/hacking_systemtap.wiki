@@ -43,9 +43,37 @@
 * [hist_op](#hist_op)
 * [symboldecl](#symboldecl)
 * [vardecl](#vardecl)
+* [vardecl_builtin](#vardecl_builtin)
+* [bpf_context_vardecl](#bpf_context_vardecl)
+* [functiondecl](#functiondecl)
+* [function_priority_order](#function_priority_order)
+* [statement](#statement)
+* [embeddedcode](#embeddedcode)
+* [block](#block)
+* [try_block](#try_block)
+* [for_loop](#for_loop)
+* [foreach_loop](#foreach_loop)
+* [null_statement](#null_statement)
+* [expr_statement](#expr_statement)
+* [if_statement](#if_statement)
+* [return_statement](#return_statement)
+* [delete_statement](#delete_statement)
+* [break_statement](#break_statement)
+* [continue_statement](#continue_statement)
+* [next_statement](#next_statement)
 * [probe](#probe)
 * [probe_alias](#probe_alias)
 * [probe_point](#probe_point)
+* [visitor](#visitor)
+* [nop_visitor](#nop_visitor)
+* [traversing_visitor](#traversing_visitor)
+* [expression_visitor](#expression_visitor)
+* [functioncall_traversing_visitor](#functioncall_traversing_visitor)
+* [varuse_collecting_visitor](#varuse_collecting_visitor)
+* [throwing_visitor](#throwing_visitor)
+* [update_visitor](#update_visitor)
+* [deep_copy_visitor](#deep_copy_visitor)
+* [embedded_tags_visitor](#embedded_tags_visitor)
 
 # semantic_error
 ```
@@ -825,6 +853,250 @@ struct vardecl: public symboldecl
 
 [back to toc](#table-of-content)
 
+# vardecl_builtin
+```
+struct vardecl_builtin: public vardecl
+{
+};
+```
+
+[back to toc](#table-of-content)
+
+# bpf_context_vardecl
+```
+struct bpf_context_vardecl: public vardecl
+{
+  int size;
+  int offset;
+  bool is_signed;
+};
+```
+
+[back to toc](#table-of-content)
+
+# functiondecl
+```
+struct functiondecl: public symboldecl
+{
+  std::vector<vardecl*> formal_args;
+  std::vector<vardecl*> locals;
+  std::vector<vardecl*> unused_locals;
+  statement* body;
+  bool synthetic;
+  bool mangle_oldstyle;
+  bool has_next;
+  int64_t priority;
+  functiondecl ();
+  void print (std::ostream& o) const;
+  void printsig (std::ostream& o) const;
+  void printsigtags (std::ostream& o, bool all_tags) const;
+  void join (systemtap_session& s); // for synthetic functions only
+};
+```
+
+[back to toc](#table-of-content)
+
+# function_priority_order
+```
+struct function_priority_order
+{
+  bool operator() (const functiondecl* f1, const functiondecl* f2)
+  {
+    return f1->priority < f2->priority;
+  }
+};
+```
+
+[back to toc](#table-of-content)
+
+# statement
+```
+struct statement : public visitable
+{
+  virtual void print (std::ostream& o) const = 0;
+  virtual void visit (visitor* u) = 0;
+  const token* tok;
+  statement ();
+  statement (const token* tok);
+  virtual ~statement ();
+};
+```
+
+[back to toc](#table-of-content)
+
+# embeddedcode
+```
+struct embeddedcode: public statement
+{
+  interned_string code;
+  bool tagged_p (const char *tag) const;
+  bool tagged_p (const interned_string& tag) const;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# block
+```
+struct block: public statement
+{
+  std::vector<statement*> statements;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+  block () {}
+  block (statement* car, statement* cdr);
+  virtual ~block () {}
+};
+```
+
+[back to toc](#table-of-content)
+
+# try_block
+```
+struct try_block: public statement
+{
+  statement* try_block; // may be 0
+  statement* catch_block; // may be 0
+  symbol* catch_error_var; // may be 0
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# for_loop
+```
+struct for_loop: public statement
+{
+  expr_statement* init; // may be 0
+  expression* cond;
+  expr_statement* incr; // may be 0
+  statement* block;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# foreach_loop
+```
+struct foreach_loop: public statement
+{
+  // this part is a specialization of arrayindex
+  std::vector<symbol*> indexes;
+  std::vector<expression*> array_slice; // optional array slice to iterate over
+  indexable *base;
+  int sort_direction; // -1: decreasing, 0: none, 1: increasing
+  unsigned sort_column; // 0: value, 1..N: index
+  enum stat_component_type sort_aggr; // for aggregate arrays, which aggregate to sort on
+  symbol* value; // optional iteration value
+  expression* limit; // optional iteration limit
+
+  statement* block;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# null_statement
+```
+struct null_statement: public statement
+{
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+  null_statement (const token* tok);
+};
+```
+
+[back to toc](#table-of-content)
+
+# expr_statement
+```
+struct expr_statement: public statement
+{
+  expression* value;  // executed for side-effects
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# if_statement
+```
+struct if_statement: public statement
+{
+  expression* condition;
+  statement* thenblock;
+  statement* elseblock; // may be 0
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# return_statement
+```
+struct return_statement: public expr_statement
+{
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# delete_statement
+```
+struct delete_statement: public expr_statement
+{
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# break_statement
+```
+struct break_statement: public statement
+{
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# continue_statement
+```
+struct continue_statement: public statement
+{
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# next_statement
+```
+struct next_statement: public statement
+{
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
 # probe
 This struct is used to present a probe.
 ```
@@ -902,6 +1174,544 @@ struct probe_point
   probe_point(std::vector<component*> const & comps);
   std::string str(bool print_extras=true) const;
   bool from_globby_comp(const std::string& comp);
+};
+```
+
+[back to toc](#table-of-content)
+
+# visitor
+```
+struct visitor
+{
+  // Machinery for differentiating lvalue visits from non-lvalue.
+  std::vector<expression *> active_lvalues;
+  bool is_active_lvalue(expression *e);
+  void push_active_lvalue(expression *e);
+  void pop_active_lvalue();
+
+  virtual ~visitor () {}
+  virtual void visit_block (block *s) = 0;
+  virtual void visit_try_block (try_block *s) = 0;
+  virtual void visit_embeddedcode (embeddedcode *s) = 0;
+  virtual void visit_null_statement (null_statement *s) = 0;
+  virtual void visit_expr_statement (expr_statement *s) = 0;
+  virtual void visit_if_statement (if_statement* s) = 0;
+  virtual void visit_for_loop (for_loop* s) = 0;
+  virtual void visit_foreach_loop (foreach_loop* s) = 0;
+  virtual void visit_return_statement (return_statement* s) = 0;
+  virtual void visit_delete_statement (delete_statement* s) = 0;
+  virtual void visit_next_statement (next_statement* s) = 0;
+  virtual void visit_break_statement (break_statement* s) = 0;
+  virtual void visit_continue_statement (continue_statement* s) = 0;
+  virtual void visit_literal_string (literal_string* e) = 0;
+  virtual void visit_literal_number (literal_number* e) = 0;
+  virtual void visit_embedded_expr (embedded_expr* e) = 0;
+  virtual void visit_binary_expression (binary_expression* e) = 0;
+  virtual void visit_unary_expression (unary_expression* e) = 0;
+  virtual void visit_pre_crement (pre_crement* e) = 0;
+  virtual void visit_post_crement (post_crement* e) = 0;
+  virtual void visit_logical_or_expr (logical_or_expr* e) = 0;
+  virtual void visit_logical_and_expr (logical_and_expr* e) = 0;
+  virtual void visit_array_in (array_in* e) = 0;
+  virtual void visit_regex_query (regex_query* e) = 0;
+  virtual void visit_compound_expression (compound_expression * e) = 0;
+  virtual void visit_comparison (comparison* e) = 0;
+  virtual void visit_concatenation (concatenation* e) = 0;
+  virtual void visit_ternary_expression (ternary_expression* e) = 0;
+  virtual void visit_assignment (assignment* e) = 0;
+  virtual void visit_symbol (symbol* e) = 0;
+  virtual void visit_target_register (target_register* e) = 0;
+  virtual void visit_target_deref (target_deref* e) = 0;
+  virtual void visit_target_bitfield (target_bitfield* e) = 0;
+  virtual void visit_target_symbol (target_symbol* e) = 0;
+  virtual void visit_arrayindex (arrayindex* e) = 0;
+  virtual void visit_functioncall (functioncall* e) = 0;
+  virtual void visit_print_format (print_format* e) = 0;
+  virtual void visit_stat_op (stat_op* e) = 0;
+  virtual void visit_hist_op (hist_op* e) = 0;
+  virtual void visit_cast_op (cast_op* e) = 0;
+  virtual void visit_autocast_op (autocast_op* e) = 0;
+  virtual void visit_atvar_op (atvar_op* e) = 0;
+  virtual void visit_defined_op (defined_op* e) = 0;
+  virtual void visit_entry_op (entry_op* e) = 0;
+  virtual void visit_perf_op (perf_op* e) = 0;
+};
+```
+
+[back to toc](#table-of-content)
+
+# nop_visitor
+```
+struct nop_visitor: public visitor
+{
+  virtual ~nop_visitor () {}
+  virtual void visit_block (block *) {};
+  virtual void visit_try_block (try_block *) {};
+  virtual void visit_embeddedcode (embeddedcode *) {};
+  virtual void visit_null_statement (null_statement *) {};
+  virtual void visit_expr_statement (expr_statement *) {};
+  virtual void visit_if_statement (if_statement*) {};
+  virtual void visit_for_loop (for_loop*) {};
+  virtual void visit_foreach_loop (foreach_loop*) {};
+  virtual void visit_return_statement (return_statement*) {};
+  virtual void visit_delete_statement (delete_statement*) {};
+  virtual void visit_next_statement (next_statement*) {};
+  virtual void visit_break_statement (break_statement*) {};
+  virtual void visit_continue_statement (continue_statement*) {};
+  virtual void visit_literal_string (literal_string*) {};
+  virtual void visit_literal_number (literal_number*) {};
+  virtual void visit_embedded_expr (embedded_expr*) {};
+  virtual void visit_binary_expression (binary_expression*) {};
+  virtual void visit_unary_expression (unary_expression*) {};
+  virtual void visit_pre_crement (pre_crement*) {};
+  virtual void visit_post_crement (post_crement*) {};
+  virtual void visit_logical_or_expr (logical_or_expr*) {};
+  virtual void visit_logical_and_expr (logical_and_expr*) {};
+  virtual void visit_array_in (array_in*) {};
+  virtual void visit_regex_query (regex_query*) {};
+  virtual void visit_compound_expression (compound_expression *) {};
+  virtual void visit_comparison (comparison*) {};
+  virtual void visit_concatenation (concatenation*) {};
+  virtual void visit_ternary_expression (ternary_expression*) {};
+  virtual void visit_assignment (assignment*) {};
+  virtual void visit_symbol (symbol*) {};
+  virtual void visit_target_register (target_register*) {};
+  virtual void visit_target_deref (target_deref*) {};
+  virtual void visit_target_bitfield (target_bitfield*) {};
+  virtual void visit_target_symbol (target_symbol*) {};
+  virtual void visit_arrayindex (arrayindex*) {};
+  virtual void visit_functioncall (functioncall*) {};
+  virtual void visit_print_format (print_format*) {};
+  virtual void visit_stat_op (stat_op*) {};
+  virtual void visit_hist_op (hist_op*) {};
+  virtual void visit_cast_op (cast_op*) {};
+  virtual void visit_autocast_op (autocast_op*) {};
+  virtual void visit_atvar_op (atvar_op*) {};
+  virtual void visit_defined_op (defined_op*) {};
+  virtual void visit_entry_op (entry_op*) {};
+  virtual void visit_perf_op (perf_op*) {};
+};
+```
+
+[back to toc](#table-of-content)
+
+# traversing_visitor
+
+```
+struct traversing_visitor: public visitor
+{
+  void visit_block (block *s);
+  void visit_try_block (try_block *s);
+  void visit_embeddedcode (embeddedcode *s);
+  void visit_null_statement (null_statement *s);
+  void visit_expr_statement (expr_statement *s);
+  void visit_if_statement (if_statement* s);
+  void visit_for_loop (for_loop* s);
+  void visit_foreach_loop (foreach_loop* s);
+  void visit_return_statement (return_statement* s);
+  void visit_delete_statement (delete_statement* s);
+  void visit_next_statement (next_statement* s);
+  void visit_break_statement (break_statement* s);
+  void visit_continue_statement (continue_statement* s);
+  void visit_literal_string (literal_string* e);
+  void visit_literal_number (literal_number* e);
+  void visit_embedded_expr (embedded_expr* e);
+  void visit_binary_expression (binary_expression* e);
+  void visit_unary_expression (unary_expression* e);
+  void visit_pre_crement (pre_crement* e);
+  void visit_post_crement (post_crement* e);
+  void visit_logical_or_expr (logical_or_expr* e);
+  void visit_logical_and_expr (logical_and_expr* e);
+  void visit_array_in (array_in* e);
+  void visit_regex_query (regex_query* e);
+  void visit_compound_expression(compound_expression* e);
+  void visit_comparison (comparison* e);
+  void visit_concatenation (concatenation* e);
+  void visit_ternary_expression (ternary_expression* e);
+  void visit_assignment (assignment* e);
+  void visit_symbol (symbol* e);
+  void visit_target_register (target_register* e);
+  void visit_target_deref (target_deref* e);
+  void visit_target_bitfield (target_bitfield* e);
+  void visit_target_symbol (target_symbol* e);
+  void visit_arrayindex (arrayindex* e);
+  void visit_functioncall (functioncall* e);
+  void visit_print_format (print_format* e);
+  void visit_stat_op (stat_op* e);
+  void visit_hist_op (hist_op* e);
+  void visit_cast_op (cast_op* e);
+  void visit_autocast_op (autocast_op* e);
+  void visit_atvar_op (atvar_op* e);
+  void visit_defined_op (defined_op* e);
+  void visit_entry_op (entry_op* e);
+  void visit_perf_op (perf_op* e);
+};
+```
+
+[back to toc](#table-of-content)
+
+# expression_visitor
+
+```
+struct expression_visitor: public traversing_visitor
+{
+  virtual void visit_expression(expression *e) = 0;
+
+  void visit_literal_string (literal_string* e);
+  void visit_literal_number (literal_number* e);
+  void visit_embedded_expr (embedded_expr* e);
+  void visit_binary_expression (binary_expression* e);
+  void visit_unary_expression (unary_expression* e);
+  void visit_pre_crement (pre_crement* e);
+  void visit_post_crement (post_crement* e);
+  void visit_logical_or_expr (logical_or_expr* e);
+  void visit_logical_and_expr (logical_and_expr* e);
+  void visit_array_in (array_in* e);
+  void visit_regex_query (regex_query* e);
+  void visit_compound_expression (compound_expression* e);
+  void visit_comparison (comparison* e);
+  void visit_concatenation (concatenation* e);
+  void visit_ternary_expression (ternary_expression* e);
+  void visit_assignment (assignment* e);
+  void visit_symbol (symbol* e);
+  void visit_target_register (target_register* e);
+  void visit_target_deref (target_deref* e);
+  void visit_target_bitfield (target_bitfield* e);
+  void visit_target_symbol (target_symbol* e);
+  void visit_arrayindex (arrayindex* e);
+  void visit_functioncall (functioncall* e);
+  void visit_print_format (print_format* e);
+  void visit_stat_op (stat_op* e);
+  void visit_hist_op (hist_op* e);
+  void visit_cast_op (cast_op* e);
+  void visit_autocast_op (autocast_op* e);
+  void visit_atvar_op (atvar_op* e);
+  void visit_defined_op (defined_op* e);
+  void visit_entry_op (entry_op* e);
+  void visit_perf_op (perf_op* e);
+};
+```
+
+[back to toc](#table-of-content)
+
+# functioncall_traversing_visitor
+
+```
+struct functioncall_traversing_visitor: public traversing_visitor
+{
+  std::set<functiondecl*> seen;
+  std::set<functiondecl*> nested;
+  functiondecl* current_function;
+  functioncall_traversing_visitor(): current_function(0) {}
+  void visit_functioncall (functioncall* e);
+  void enter_functioncall (functioncall* e);
+  virtual void note_recursive_functioncall (functioncall* e);
+};
+```
+
+[back to toc](#table-of-content)
+
+# varuse_collecting_visitor
+```
+struct varuse_collecting_visitor: public functioncall_traversing_visitor
+{
+  systemtap_session& session;
+  std::set<vardecl*> read;
+  std::set<vardecl*> written;
+  std::set<vardecl*> used;
+  bool embedded_seen;
+  bool current_lvalue_read;
+  expression* current_lvalue;
+  expression* current_lrvalue;
+  varuse_collecting_visitor(systemtap_session& s):
+    session (s),
+    embedded_seen (false),
+    current_lvalue_read (false),
+    current_lvalue(0),
+    current_lrvalue(0) {}
+  void visit_if_statement (if_statement* s);
+  void visit_for_loop (for_loop* s);
+  void visit_embeddedcode (embeddedcode *s);
+  void visit_embedded_expr (embedded_expr *e);
+  void visit_try_block (try_block *s);
+  void visit_functioncall (functioncall* e);
+  void visit_return_statement (return_statement *s);
+  void visit_delete_statement (delete_statement *s);
+  void visit_print_format (print_format *e);
+  void visit_assignment (assignment *e);
+  void visit_ternary_expression (ternary_expression* e);
+  void visit_arrayindex (arrayindex *e);
+  void visit_target_register (target_register* e);
+  void visit_target_deref (target_deref* e);
+  void visit_target_symbol (target_symbol *e);
+  void visit_symbol (symbol *e);
+  void visit_pre_crement (pre_crement *e);
+  void visit_post_crement (post_crement *e);
+  void visit_foreach_loop (foreach_loop *s);
+  void visit_cast_op (cast_op* e);
+  void visit_autocast_op (autocast_op* e);
+  void visit_atvar_op (atvar_op *e);
+  void visit_defined_op (defined_op* e);
+  void visit_entry_op (entry_op* e);
+  void visit_perf_op (perf_op* e);
+  bool side_effect_free ();
+  bool side_effect_free_wrt (const std::set<vardecl*>& vars);
+};
+```
+
+[back to toc](#table-of-content)
+
+# throwing_visitor
+```
+struct throwing_visitor: public visitor
+{
+  std::string msg;
+  throwing_visitor (const std::string& m);
+  throwing_visitor ();
+
+  virtual void throwone (const token* t);
+
+  void visit_block (block *s);
+  void visit_try_block (try_block *s);
+  void visit_embeddedcode (embeddedcode *s);
+  void visit_null_statement (null_statement *s);
+  void visit_expr_statement (expr_statement *s);
+  void visit_if_statement (if_statement* s);
+  void visit_for_loop (for_loop* s);
+  void visit_foreach_loop (foreach_loop* s);
+  void visit_return_statement (return_statement* s);
+  void visit_delete_statement (delete_statement* s);
+  void visit_next_statement (next_statement* s);
+  void visit_break_statement (break_statement* s);
+  void visit_continue_statement (continue_statement* s);
+  void visit_literal_string (literal_string* e);
+  void visit_literal_number (literal_number* e);
+  void visit_embedded_expr (embedded_expr* e);
+  void visit_binary_expression (binary_expression* e);
+  void visit_unary_expression (unary_expression* e);
+  void visit_pre_crement (pre_crement* e);
+  void visit_post_crement (post_crement* e);
+  void visit_logical_or_expr (logical_or_expr* e);
+  void visit_logical_and_expr (logical_and_expr* e);
+  void visit_array_in (array_in* e);
+  void visit_regex_query (regex_query* e);
+  void visit_compound_expression (compound_expression* e);
+  void visit_comparison (comparison* e);
+  void visit_concatenation (concatenation* e);
+  void visit_ternary_expression (ternary_expression* e);
+  void visit_assignment (assignment* e);
+  void visit_symbol (symbol* e);
+  void visit_target_register (target_register* e);
+  void visit_target_deref (target_deref* e);
+  void visit_target_bitfield (target_bitfield* e);
+  void visit_target_symbol (target_symbol* e);
+  void visit_arrayindex (arrayindex* e);
+  void visit_functioncall (functioncall* e);
+  void visit_print_format (print_format* e);
+  void visit_stat_op (stat_op* e);
+  void visit_hist_op (hist_op* e);
+  void visit_cast_op (cast_op* e);
+  void visit_autocast_op (autocast_op* e);
+  void visit_atvar_op (atvar_op* e);
+  void visit_defined_op (defined_op* e);
+  void visit_entry_op (entry_op* e);
+  void visit_perf_op (perf_op* e);
+};
+
+```
+
+[back to toc](#table-of-content)
+
+# update_visitor
+```
+struct update_visitor: public visitor
+{
+  template <typename T> T* require (T* src, bool clearok=false)
+  {
+    T* dst = NULL;
+    if (src != NULL)
+      {
+        src->visit(this);
+        if (values.empty())
+          throw std::runtime_error(_("update_visitor wasn't provided a value"));
+        visitable *v = values.top();
+        values.pop();
+        if (v == NULL && !clearok)
+          throw std::runtime_error(_("update_visitor was provided a NULL value"));
+        dst = dynamic_cast<T*>(v);
+        if (v != NULL && dst == NULL)
+          throw std::runtime_error(_F("update_visitor can't set type \"%s\" with a \"%s\"",
+                                      typeid(T).name(), typeid(*v).name()));
+      }
+    return dst;
+  }
+
+  template <typename T> void provide (T* src)
+  {
+    values.push(src);
+  }
+
+  template <typename T> void abort_provide (T* src)
+  {
+    values.push(src);
+    aborted_p = true;
+  }
+
+  template <typename T> void replace (T*& src, bool clearok=false)
+  {
+    if (! aborted_p)
+      {
+        const T* old_src = src;
+        T* new_src = require(src, clearok);
+        if (old_src != new_src)
+          {
+            if (this->verbose > 3)
+              {
+                std::clog << _("replaced ");
+                if (old_src) old_src->print(std::clog); else std::clog << "0";
+                std::clog << _(" with ");
+                if (new_src) new_src->print(std::clog); else std::clog << "0";
+                std::clog << std::endl;
+              }
+            relaxed_p = false;
+          }
+        src = new_src;
+      }
+  }
+
+  update_visitor(unsigned v = 0): verbose(v), aborted_p(false), relaxed_p(true) {}
+  virtual ~update_visitor() { assert(values.empty()); }
+
+  // Permit reuse of the visitor object. 
+  virtual void reset() { aborted_p = false; relaxed_p = true; }
+  virtual bool relaxed() { return relaxed_p; }
+
+  virtual void visit_block (block *s);
+  virtual void visit_try_block (try_block *s);
+  virtual void visit_embeddedcode (embeddedcode *s);
+  virtual void visit_null_statement (null_statement *s);
+  virtual void visit_expr_statement (expr_statement *s);
+  virtual void visit_if_statement (if_statement* s);
+  virtual void visit_for_loop (for_loop* s);
+  virtual void visit_foreach_loop (foreach_loop* s);
+  virtual void visit_return_statement (return_statement* s);
+  virtual void visit_delete_statement (delete_statement* s);
+  virtual void visit_next_statement (next_statement* s);
+  virtual void visit_break_statement (break_statement* s);
+  virtual void visit_continue_statement (continue_statement* s);
+  virtual void visit_literal_string (literal_string* e);
+  virtual void visit_literal_number (literal_number* e);
+  virtual void visit_embedded_expr (embedded_expr* e);
+  virtual void visit_binary_expression (binary_expression* e);
+  virtual void visit_unary_expression (unary_expression* e);
+  virtual void visit_pre_crement (pre_crement* e);
+  virtual void visit_post_crement (post_crement* e);
+  virtual void visit_logical_or_expr (logical_or_expr* e);
+  virtual void visit_logical_and_expr (logical_and_expr* e);
+  virtual void visit_array_in (array_in* e);
+  virtual void visit_regex_query (regex_query* e);
+  virtual void visit_compound_expression (compound_expression* e);
+  virtual void visit_comparison (comparison* e);
+  virtual void visit_concatenation (concatenation* e);
+  virtual void visit_ternary_expression (ternary_expression* e);
+  virtual void visit_assignment (assignment* e);
+  virtual void visit_symbol (symbol* e);
+  virtual void visit_target_register (target_register* e);
+  virtual void visit_target_deref (target_deref* e);
+  virtual void visit_target_bitfield (target_bitfield* e);
+  virtual void visit_target_symbol (target_symbol* e);
+  virtual void visit_arrayindex (arrayindex* e);
+  virtual void visit_functioncall (functioncall* e);
+  virtual void visit_print_format (print_format* e);
+  virtual void visit_stat_op (stat_op* e);
+  virtual void visit_hist_op (hist_op* e);
+  virtual void visit_cast_op (cast_op* e);
+  virtual void visit_autocast_op (autocast_op* e);
+  virtual void visit_atvar_op (atvar_op* e);
+  virtual void visit_defined_op (defined_op* e);
+  virtual void visit_entry_op (entry_op* e);
+  virtual void visit_perf_op (perf_op* e);
+
+private:
+  std::stack<visitable *> values;
+protected:
+  unsigned verbose;
+  bool aborted_p;
+  bool relaxed_p;
+};
+```
+
+[back to toc](#table-of-content)
+
+# deep_copy_visitor
+```
+struct deep_copy_visitor: public update_visitor
+{
+  template <typename T> static T* deep_copy (T* e)
+  {
+    deep_copy_visitor v;
+    return v.require (e);
+  }
+
+  virtual void visit_block (block *s);
+  virtual void visit_try_block (try_block *s);
+  virtual void visit_embeddedcode (embeddedcode *s);
+  virtual void visit_null_statement (null_statement *s);
+  virtual void visit_expr_statement (expr_statement *s);
+  virtual void visit_if_statement (if_statement* s);
+  virtual void visit_for_loop (for_loop* s);
+  virtual void visit_foreach_loop (foreach_loop* s);
+  virtual void visit_return_statement (return_statement* s);
+  virtual void visit_delete_statement (delete_statement* s);
+  virtual void visit_next_statement (next_statement* s);
+  virtual void visit_break_statement (break_statement* s);
+  virtual void visit_continue_statement (continue_statement* s);
+  virtual void visit_literal_string (literal_string* e);
+  virtual void visit_literal_number (literal_number* e);
+  virtual void visit_embedded_expr (embedded_expr* e);
+  virtual void visit_binary_expression (binary_expression* e);
+  virtual void visit_unary_expression (unary_expression* e);
+  virtual void visit_pre_crement (pre_crement* e);
+  virtual void visit_post_crement (post_crement* e);
+  virtual void visit_logical_or_expr (logical_or_expr* e);
+  virtual void visit_logical_and_expr (logical_and_expr* e);
+  virtual void visit_array_in (array_in* e);
+  virtual void visit_regex_query (regex_query* e);
+  virtual void visit_compound_expression(compound_expression* e);
+  virtual void visit_comparison (comparison* e);
+  virtual void visit_concatenation (concatenation* e);
+  virtual void visit_ternary_expression (ternary_expression* e);
+  virtual void visit_assignment (assignment* e);
+  virtual void visit_symbol (symbol* e);
+  virtual void visit_target_register (target_register* e);
+  virtual void visit_target_deref (target_deref* e);
+  virtual void visit_target_bitfield (target_bitfield* e);
+  virtual void visit_target_symbol (target_symbol* e);
+  virtual void visit_arrayindex (arrayindex* e);
+  virtual void visit_functioncall (functioncall* e);
+  virtual void visit_print_format (print_format* e);
+  virtual void visit_stat_op (stat_op* e);
+  virtual void visit_hist_op (hist_op* e);
+  virtual void visit_cast_op (cast_op* e);
+  virtual void visit_autocast_op (autocast_op* e);
+  virtual void visit_atvar_op (atvar_op* e);
+  virtual void visit_defined_op (defined_op* e);
+  virtual void visit_entry_op (entry_op* e);
+  virtual void visit_perf_op (perf_op* e);
+};
+```
+
+[back to toc](#table-of-content)
+
+# embedded_tags_visitor
+```
+struct embedded_tags_visitor: public traversing_visitor
+{
+  std::set<interned_string> available_tags;
+  std::set<interned_string> tags; // set of the tags that appear in the code
+  embedded_tags_visitor(bool all_tags);
+  void visit_embeddedcode (embeddedcode *s);
+  void visit_embedded_expr (embedded_expr *e);
 };
 ```
 
