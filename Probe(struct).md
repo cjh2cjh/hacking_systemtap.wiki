@@ -13,6 +13,36 @@
 * [unary_expression](#unary_expression)
 * [pre_crement](#pre_crement)
 * [post_crement](#post_crement)
+* [logical_or_expr](#logical_or_expr)
+* [logical_and_expr](#logical_and_expr)
+* [array_in](#array_in)
+* [regex_query](#regex_query)
+* [compound_expression](#compound_expression)
+* [comparison](#comparison)
+* [concatenation](#concatenation)
+* [ternary_expression](#ternary_expression)
+* [assignment](#assignment)
+* [indexable](#indexable)
+* [symbol](#symbol)
+* [target_register](#target_register)
+* [target_deref](#target_deref)
+* [target_bitfield](#target_bitfield)
+* [target_symbol](#target_symbol)
+* [cast_op](#cast_op)
+* [autocast_op](#autocast_op)
+* [atvar_op](#atvar_op)
+* [defined_op](#defined_op)
+* [entry_op](#entry_op)
+* [perf_op](#perf_op)
+* [arrayindex](#arrayindex)
+* [functioncall](#functioncall)
+* [print_format](#print_format)
+* [stat_component_type](#stat_component_type)
+* [stat_op](#stat_op)
+* [histogram_type](#histogram_type)
+* [hist_op](#hist_op)
+* [symboldecl](#symboldecl)
+* [vardecl](#vardecl)
 * [probe](#probe)
 * [probe_alias](#probe_alias)
 * [probe_point](#probe_point)
@@ -248,6 +278,548 @@ struct post_crement: public unary_expression
 {
   void print (std::ostream& o) const;
   void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# logical_or_expr
+```
+struct logical_or_expr: public binary_expression
+{
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# logical_and_expr
+```
+struct logical_and_expr: public binary_expression
+{
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# array_in
+```
+struct array_in: public expression
+{
+  arrayindex* operand;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# regex_query
+```
+struct regex_query: public expression
+{
+  expression* left;
+  interned_string op;
+  literal_string* right;
+  void visit (visitor* u);
+  void print (std::ostream& o) const;
+};
+```
+
+[back to toc](#table-of-content)
+
+# compound_expression
+```
+struct compound_expression: public binary_expression
+{
+  compound_expression() { op = ","; }
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# comparison
+```
+struct comparison: public binary_expression
+{
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# concatenation
+```
+struct concatenation: public binary_expression
+{
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# ternary_expression
+```
+struct ternary_expression: public expression
+{
+  expression* cond;
+  expression* truevalue;
+  expression* falsevalue;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# assignment
+```
+struct assignment: public binary_expression
+{
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# indexable
+```
+struct indexable : public expression
+{
+  // This is a helper class which, type-wise, acts as a disjoint union
+  // of symbols and histograms. You can ask it whether it's a
+  // histogram or a symbol, and downcast accordingly.
+  virtual bool is_symbol(symbol *& sym_out);
+  virtual bool is_hist_op(hist_op *& hist_out);
+  virtual ~indexable() {}
+};
+```
+
+[back to toc](#table-of-content)
+
+# symbol
+```
+struct symbol: public indexable
+{
+  interned_string name;
+  vardecl *referent;
+  symbol ();
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+  // overrides of type 'indexable'
+  bool is_symbol(symbol *& sym_out);
+};
+```
+
+[back to toc](#table-of-content)
+
+# target_register
+```
+struct target_register: public expression
+{
+  unsigned regno;
+  bool userspace_p;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# target_deref
+```
+struct target_deref: public expression
+{
+  expression* addr;
+  unsigned size;
+  bool signed_p;
+  bool userspace_p;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# target_bitfield
+```
+struct target_bitfield: public expression
+{
+  expression* base;
+  unsigned offset;
+  unsigned size;
+  bool signed_p;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# target_symbol
+```
+struct target_symbol: public expression
+{
+  enum component_type
+    {
+      comp_struct_member,
+      comp_literal_array_index,
+      comp_expression_array_index,
+      comp_pretty_print, // must be final
+    };
+
+  struct component
+    {
+      const token* tok;
+      component_type type;
+      std::string member; // comp_struct_member, comp_pretty_print
+      int64_t num_index; // comp_literal_array_index
+      expression* expr_index; // comp_expression_array_index
+
+      component(const token* t, const std::string& m, bool pprint=false):
+        tok(t),
+        type(pprint ? comp_pretty_print : comp_struct_member),
+        member(m), num_index(0), expr_index(0)
+      {}
+      component(const token* t, int64_t n):
+        tok(t), type(comp_literal_array_index), num_index(n),
+        expr_index(0) {}
+      component(const token* t, expression* e):
+        tok(t), type(comp_expression_array_index), num_index(0),
+         expr_index(e) {}
+      void print (std::ostream& o) const;
+    };
+
+  interned_string name;
+  bool addressof;
+  bool synthetic;
+  std::vector<component> components;
+  semantic_error* saved_conversion_error; // hand-made linked list
+  target_symbol(): addressof(false), synthetic(false), saved_conversion_error (0) {}
+  virtual std::string sym_name ();
+  void chain (const semantic_error& er);
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+  void visit_components (visitor* u);
+  void visit_components (update_visitor* u);
+  void assert_no_components(const std::string& tapset, bool pretty_ok=false);
+  size_t pretty_print_depth () const;
+  bool check_pretty_print (bool lvalue=false) const;
+};
+```
+
+[back to toc](#table-of-content)
+
+# cast_op
+```
+struct cast_op: public target_symbol
+{
+  expression *operand;
+  interned_string type_name, module;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# autocast_op
+```
+struct autocast_op: public target_symbol
+{
+  expression *operand;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# atvar_op
+```
+struct atvar_op: public target_symbol
+{
+  interned_string target_name, cu_name, module;
+  virtual std::string sym_name ();
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# defined_op
+```
+struct defined_op: public expression
+{
+  expression *operand;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# entry_op
+```
+struct entry_op: public expression
+{
+  expression *operand;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# perf_op
+```
+struct perf_op: public expression
+{
+  literal_string *operand;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# arrayindex
+```
+struct arrayindex: public expression
+{
+  std::vector<expression*> indexes;
+  indexable *base;
+  arrayindex ();
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# functioncall
+```
+struct functioncall: public expression
+{
+  interned_string function;
+  std::vector<expression*> args;
+  std::vector<functiondecl*> referents;
+  functioncall ();
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# print_format
+```
+struct print_format: public expression
+{
+  bool print_to_stream;
+  bool print_with_format;
+  bool print_with_delim;
+  bool print_with_newline;
+  bool print_char;
+
+  // XXX match runtime/vsprintf.c's print_flag
+  // ... for use with number() & number_size()
+  enum format_flag
+    {
+      fmt_flag_zeropad = 1,
+      fmt_flag_sign = 2,
+      fmt_flag_plus = 4,
+      fmt_flag_space = 8,
+      fmt_flag_left = 16,
+      fmt_flag_special = 32,
+      fmt_flag_large = 64,
+    };
+
+  enum conversion_type
+    {
+      conv_unspecified,
+      conv_pointer,
+      conv_number,
+      conv_string,
+      conv_char,
+      conv_memory,
+      conv_memory_hex,
+      conv_literal,
+      conv_binary
+    };
+
+  enum width_type
+    {
+      width_unspecified,
+      width_static,
+      width_dynamic
+    };
+
+  enum precision_type
+    {
+      prec_unspecified,
+      prec_static,
+      prec_dynamic
+    };
+
+  struct format_component
+  {
+    unsigned base;
+    unsigned width;
+    unsigned precision;
+    unsigned flags : 8;
+    width_type widthtype : 8;
+    precision_type prectype : 8;
+    conversion_type type : 8;
+    interned_string literal_string;
+    bool is_empty() const
+    {
+      return flags == 0
+    && widthtype == width_unspecified
+    && prectype == prec_unspecified
+    && type == conv_unspecified
+    && literal_string.empty();
+    }
+    void clear()
+    {
+      base = 0;
+      flags = 0;
+      width = 0;
+      widthtype = width_unspecified;
+      precision = 0;
+      prectype = prec_unspecified;
+      type = conv_unspecified;
+      literal_string.clear();
+    }
+    format_component() { clear(); }
+    inline void set_flag(format_flag f) { flags |= f; }
+    inline bool test_flag(format_flag f) const { return flags & f; }
+  };
+
+  std::string raw_components;
+  std::vector<format_component> components;
+  interned_string delimiter;
+  std::vector<expression*> args;
+  hist_op *hist;
+  bool tag;
+
+  static std::string components_to_string(std::vector<format_component> const & components);
+  static std::vector<format_component> string_to_components(std::string const & str);
+  static print_format* create(const token *t, const char *n = NULL);
+
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+
+private:
+  interned_string print_format_type;
+  print_format(bool stream, bool format, bool delim, bool newline, bool _char, interned_string type):
+    print_to_stream(stream), print_with_format(format),
+    print_with_delim(delim), print_with_newline(newline),
+    print_char(_char), hist(NULL), tag(false), print_format_type(type)
+  {}
+};
+```
+
+[back to toc](#table-of-content)
+
+# stat_component_type
+```
+enum stat_component_type
+  {
+    sc_average,
+    sc_count,
+    sc_sum,
+    sc_min,
+    sc_max,
+    sc_none,
+    sc_variance,
+  };
+```
+
+[back to toc](#table-of-content)
+
+# stat_op
+```
+struct stat_op: public expression
+{
+  stat_component_type ctype;
+  expression* stat;
+  std::vector<int64_t> params;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+};
+```
+
+[back to toc](#table-of-content)
+
+# histogram_type
+```
+enum histogram_type
+  {
+    hist_linear,
+    hist_log
+  };
+```
+
+[back to toc](#table-of-content)
+
+# hist_op
+```
+struct hist_op: public indexable
+{
+  histogram_type htype;
+  expression* stat;
+  std::vector<int64_t> params;
+  void print (std::ostream& o) const;
+  void visit (visitor* u);
+  // overrides of type 'indexable'
+  bool is_hist_op(hist_op *& hist_out);
+};
+```
+
+[back to toc](#table-of-content)
+
+# symboldecl
+```
+struct symboldecl // unique object per (possibly implicit)
+          // symbol declaration
+{
+  const token* tok;
+  const token* systemtap_v_conditional; //checking systemtap compatibility
+  interned_string name; // mangled name
+  interned_string unmangled_name;
+  exp_type type;
+  exp_type_ptr type_details;
+  symboldecl ();
+  virtual ~symboldecl ();
+  virtual void print (std::ostream &o) const = 0;
+  virtual void printsig (std::ostream &o) const = 0;
+};
+
+```
+
+[back to toc](#table-of-content)
+
+# vardecl
+```
+struct vardecl: public symboldecl
+{
+  void print (std::ostream& o) const;
+  void printsig (std::ostream& o) const;
+  vardecl ();
+  void set_arity (int arity, const token* t);
+  bool compatible_arity (int a);
+  const token* arity_tok; // site where arity was first resolved
+  int arity; // -1: unknown; 0: scalar; >0: array
+  int maxsize; // upperbound on size for arrays
+  std::vector<exp_type> index_types; // for arrays only
+  literal *init; // for global scalars only
+  bool synthetic; // for probe locals only, don't init on entry
+  bool wrap;
+  bool char_ptr_arg; // set in ::emit_common_header(), only used if a formal_arg
 };
 ```
 
