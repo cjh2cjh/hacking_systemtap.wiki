@@ -176,10 +176,18 @@ this class was used to scan script files including xxx.stpm, xxx.stp
   * indicate that whether current token follows a comment
   * it was used to check whether to auto-concatenate consecutive string tokens by skipping intermediate whitespace, if ever ate comment before current token, we should not concatenate consecutive string tokens.
 
+* ate_whitespace
+  * indicate that whether current token follows a comment or whitespaces
+  * it was used to check whether to auto-concatenate consecutive identifier token and '*(wildcard)' operator token to generate the component of a probe point. If these tokens were not adjacent, do not concatenate them.
+
 * saw_tokens
   * indicate whether the script file is really empty
   * if true, the script file actually has contents
   * if false, the script file is really empty
+
+* cursor_suspend_count, cursor_suspend_line, cursor_suspend_column
+  * only used while tokenizing
+  * since '$#', '@#', '$1...$999', '@1...@999' would paste the command line arguments into the script content, cursor_suspend_count was used to store number of chars inserted into script content, cursor_suspend_line/cursor_suspend_column were used to store old line/column before inserted.
 
 [back to toc](#table-of-content)
 
