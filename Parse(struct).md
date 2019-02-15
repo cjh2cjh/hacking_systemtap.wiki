@@ -176,6 +176,11 @@ this class was used to scan script files including xxx.stpm, xxx.stp
   * indicate that whether current token follows a comment
   * it was used to check whether to auto-concatenate consecutive string tokens by skipping intermediate whitespace, if ever ate comment before current token, we should not concatenate consecutive string tokens.
 
+* saw_tokens
+  * indicate whether the script file is really empty
+  * if true, the script file actually has contents
+  * if false, the script file is really empty
+
 [back to toc](#table-of-content)
 
 # parser
