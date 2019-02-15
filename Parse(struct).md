@@ -7,6 +7,7 @@
 * [macro_ctx](#macro_ctx)
 * [macrodecl](#macrodecl)
 * [parse_flag](#parse_flag)
+* [lexer](#lexer)
 * [parser](#parser)
 
 # source_loc
@@ -120,6 +121,45 @@ enum parse_flag
     pf_user_file = 8,
     pf_auto_path = 16, 
   };
+```
+
+[back to toc](#table-of-content)
+
+# lexer
+```
+class lexer
+{
+public:
+  bool ate_comment; // current token follows a comment
+  bool ate_whitespace; // the most recent token followed whitespace
+  bool saw_tokens; // the lexer found tokens (before preprocessing occurred)
+  bool check_compatible; // whether to gate features on session.compatible
+
+  token* scan ();
+  lexer (istream&, const string&, systemtap_session&, bool);
+  void set_current_file (stapfile* f);
+  void set_current_token_chain (const token* tok);
+  inline bool has_version (const char* v) const;
+
+  unordered_set<interned_string> keywords;
+  static unordered_set<string> atwords;
+private:
+  inline int input_get ();
+  inline int input_peek (unsigned n=0);
+  void input_put (const string&, const token*);
+  string input_name;
+  string input_contents; // NB: being a temporary, no need to interned_string optimize this object
+  const char *input_pointer; // index into input_contents; NB: recompute if input_contents changed!
+  const char *input_end;
+  unsigned cursor_suspend_count;
+  unsigned cursor_suspend_line;
+  unsigned cursor_suspend_column;
+  unsigned cursor_line;
+  unsigned cursor_column;
+  systemtap_session& session;
+  stapfile* current_file;
+  const token* current_token_chain;
+};
 ```
 
 [back to toc](#table-of-content)
