@@ -161,12 +161,15 @@ private:
   const token* current_token_chain;
 };
 ```
+this class was used to scan script files including xxx.stpm, xxx.stp
 
 * lexer (istream&, const string&, systemtap_session&, bool)
   * read the whole content of the 'istream' into 'input_contents'
   * place 'input_pointer' and 'input_end' to the start and end position of 'input_contents' respectively
-  * fill in 'keywords'
-  * fill in 'atwords'. 'atwords' stores names of pre-defined functions that can be used to extract information of aggregate
+  * fill in 'keywords'. 'keywords' stores names of keywords of the language
+  * fill in 'atwords'. 'atwords' stores names of pre-defined functions of the language that can be used to extract information of aggregate
+
+* token* scan ()
 
 [back to toc](#table-of-content)
 
