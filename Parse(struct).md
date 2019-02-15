@@ -162,6 +162,12 @@ private:
 };
 ```
 
+* lexer (istream&, const string&, systemtap_session&, bool)
+  * read the whole content of the 'istream' into 'input_contents'
+  * place 'input_pointer' and 'input_end' to the start and end position of 'input_contents' respectively
+  * fill in 'keywords'
+  * fill in 'atwords'. 'atwords' stores names of pre-defined functions that can be used to extract information of aggregate
+
 [back to toc](#table-of-content)
 
 # parser
