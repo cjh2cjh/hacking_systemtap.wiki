@@ -167,7 +167,7 @@ this class was used to scan script files including xxx.stpm, xxx.stp
   * read the whole content of the 'istream' into 'input_contents'
   * place 'input_pointer' and 'input_end' to the start and end position of 'input_contents' respectively
   * fill in 'keywords'. 'keywords' stores names of keywords of the language
-  * fill in 'atwords'. 'atwords' stores names of pre-defined functions of the language that can be used to extract information of aggregate
+  * fill in 'atwords'. 'atwords' stores names of pre-defined operators of the language that can be used to extract information of aggregate
 
 * token* scan ()
 
