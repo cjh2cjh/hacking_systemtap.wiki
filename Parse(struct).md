@@ -7,6 +7,7 @@
 * [macro_ctx](#macro_ctx)
 * [macrodecl](#macrodecl)
 * [parse_flag](#parse_flag)
+* [parser](#parser)
 
 # source_loc
 It represents a location within a source tap file
@@ -119,6 +120,172 @@ enum parse_flag
     pf_user_file = 8,
     pf_auto_path = 16, 
   };
+```
+
+[back to toc](#table-of-content)
+
+# parser
+```
+class parser
+{
+public:
+  parser (systemtap_session& s, const string& n, istream& i, unsigned flags=0);
+  ~parser ();
+
+  stapfile* parse ();
+  probe* parse_synthetic_probe (const token* chain);
+  stapfile* parse_library_macros ();
+
+private:
+  typedef enum {
+      PP_NONE,
+      PP_KEEP_THEN,
+      PP_SKIP_THEN,
+      PP_KEEP_ELSE,
+      PP_SKIP_ELSE,
+  } pp_state_t;
+
+  struct pp1_activation;
+
+  struct pp_macrodecl : public macrodecl {
+    pp1_activation* parent_act; // used for param bindings
+    virtual bool is_closure() { return parent_act != 0; } 
+    pp_macrodecl () : macrodecl(), parent_act(0) { }
+  };
+
+  systemtap_session& session;
+  string input_name;
+  lexer input;
+  bool errs_as_warnings;
+  bool privileged;
+  bool user_file;
+  bool auto_path;
+  parse_context context;
+
+  // preprocessing subordinate, first pass (macros)
+  struct pp1_activation {
+    const token* tok; 
+    unsigned cursor; // position within macro body
+    map<string, pp_macrodecl*> params;
+
+    macrodecl* curr_macro;
+
+    pp1_activation (const token* tok, macrodecl* curr_macro)
+      : tok(tok), cursor(0), curr_macro(curr_macro) { }
+    ~pp1_activation ();
+  };
+
+  map<string, macrodecl*> pp1_namespace;
+  vector<pp1_activation*> pp1_state;
+  const token* next_pp1 ();
+  const token* scan_pp1 (bool ignore_macros);
+  const token* slurp_pp1_param (vector<const token*>& param);
+  const token* slurp_pp1_body (vector<const token*>& body);
+
+  // preprocessing subordinate, final pass (conditionals)
+  vector<pair<const token*, pp_state_t> > pp_state;
+  const token* scan_pp ();
+  const token* skip_pp ();
+
+  // scanning state
+  const token* next ();
+  const token* peek ();
+
+  // Advance past and throw away current token after peek () or next ().
+  void swallow ();
+
+  const token* systemtap_v_seen;
+  const token* last_t; // the last value returned by peek() or next()
+  const token* next_t; // lookahead token
+
+  // expectations, these swallow the token
+  void expect_known (token_type tt, string const & expected);
+  void expect_unknown (token_type tt, interned_string & target);
+  void expect_unknown2 (token_type tt1, token_type tt2, interned_string & target);
+
+  // convenience forms, these also swallow the token
+  void expect_op (string const & expected);
+  interned_string expect_op_any (initializer_list<const char*> expected);
+  void expect_kw (string const & expected);
+  void expect_number (int64_t & expected);
+  void expect_ident_or_keyword (interned_string & target);
+
+  // convenience forms, which return true or false, these don't swallow token
+  bool peek_op (string const & op);
+  bool peek_kw (string const & kw);
+
+  // convenience forms, which return the token
+  const token* expect_kw_token (string const & expected);
+  const token* expect_ident_or_atword (interned_string & target);
+
+  void print_error (const parse_error& pe, bool errs_as_warnings = false);
+  unsigned num_errors;
+
+private: // nonterminals
+  void parse_probe (vector<probe*>&, vector<probe_alias*>&);
+  void parse_private (vector<vardecl*>&, vector<probe*>&,
+                      string const&, vector<functiondecl*>&);
+  void parse_global (vector<vardecl*>&, vector<probe*>&,
+                     string const&);
+  void do_parse_global (vector<vardecl*>&, vector<probe*>&,
+                        string const&, const token*, bool);
+  void parse_functiondecl (vector<functiondecl*>&, string const&);
+  void do_parse_functiondecl (vector<functiondecl*>&, const token*,
+                              string const&, bool);
+  embeddedcode* parse_embeddedcode ();
+  vector<probe_point*> parse_probe_points ();
+  vector<probe_point*> parse_components ();
+  vector<probe_point*> parse_component ();
+  literal_string* consume_string_literals (const token*);
+  literal_string* parse_literal_string ();
+  literal* parse_literal ();
+  block* parse_stmt_block ();
+  try_block* parse_try_block ();
+  statement* parse_statement ();
+  if_statement* parse_if_statement ();
+  for_loop* parse_for_loop ();
+  for_loop* parse_while_loop ();
+  foreach_loop* parse_foreach_loop ();
+  expr_statement* parse_expr_statement ();
+  return_statement* parse_return_statement ();
+  delete_statement* parse_delete_statement ();
+  next_statement* parse_next_statement ();
+  break_statement* parse_break_statement ();
+  continue_statement* parse_continue_statement ();
+  indexable* parse_indexable ();
+  const token *parse_hist_op_or_bare_name (hist_op *&hop, interned_string &name);
+  target_symbol *parse_target_symbol ();
+  cast_op *parse_cast_op ();
+  atvar_op *parse_atvar_op ();
+  expression* parse_entry_op (const token* t);
+  expression* parse_defined_op (const token* t);
+  expression* parse_const_op (const token* t);
+  expression* parse_perf_op (const token* t);
+  expression* parse_target_register (const token* t);
+  expression* parse_target_deref (const token* t);
+  expression* parse_expression ();
+  expression* parse_assignment ();
+  expression* parse_ternary ();
+  expression* parse_logical_or ();
+  expression* parse_logical_and ();
+  expression* parse_boolean_or ();
+  expression* parse_boolean_xor ();
+  expression* parse_boolean_and ();
+  expression* parse_array_in ();
+  expression* parse_comparison_or_regex_query ();
+  expression* parse_shift ();
+  expression* parse_concatenation ();
+  expression* parse_additive ();
+  expression* parse_multiplicative ();
+  expression* parse_unary ();
+  expression* parse_crement ();
+  expression* parse_dwarf_value ();
+  expression* parse_value ();
+  expression* parse_symbol ();
+
+  bool peek_target_symbol_components ();
+  void parse_target_symbol_components (target_symbol* e);
+};
 ```
 
 [back to toc](#table-of-content)
