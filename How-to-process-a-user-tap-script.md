@@ -6,3 +6,9 @@ main call stacks:
   * prepare_translate_pass
   * translate_pass
   * compile_pass
+* pass_5
+  * remote::run
+    * each remote prepare
+    * each remote start
+    * poll each remote to wait for finish
+    * each remote finish
