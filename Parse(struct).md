@@ -170,6 +170,11 @@ this class was used to scan script files including xxx.stpm, xxx.stp
   * fill in 'atwords'. 'atwords' stores names of pre-defined operators of the language that can be used to extract information of aggregate
 
 * token* scan ()
+  * based on current char and do corresponding action to gather token string
+
+* ate_comment
+  * indicate that whether current token follows a comment
+  * it was used to check whether to auto-concatenate consecutive string tokens by skipping intermediate whitespace, if ever ate comment before current token, we should not concatenate consecutive string tokens.
 
 [back to toc](#table-of-content)
 
