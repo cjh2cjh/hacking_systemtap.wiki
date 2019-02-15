@@ -3,3 +3,6 @@ main call stacks:
   * parse_library_macros
   * parse each tapset file and user tap script
   * semantic_pass
+  * prepare_translate_pass
+  * translate_pass
+  * compile_pass
