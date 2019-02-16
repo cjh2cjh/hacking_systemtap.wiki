@@ -74,6 +74,7 @@
 * [update_visitor](#update_visitor)
 * [deep_copy_visitor](#deep_copy_visitor)
 * [embedded_tags_visitor](#embedded_tags_visitor)
+* [stapfile](#stapfile)
 
 # semantic_error
 ```
@@ -1712,6 +1713,27 @@ struct embedded_tags_visitor: public traversing_visitor
   embedded_tags_visitor(bool all_tags);
   void visit_embeddedcode (embeddedcode *s);
   void visit_embedded_expr (embedded_expr *e);
+};
+```
+
+[back to toc](#table-of-content)
+
+# stapfile
+```
+struct stapfile
+{
+  std::string name;
+  std::vector<probe*> probes;
+  std::vector<probe_alias*> aliases;
+  std::vector<functiondecl*> functions;
+  std::vector<vardecl*> globals;
+  std::vector<embeddedcode*> embeds;
+  interned_string file_contents;
+  bool privileged;
+  bool synthetic; // via parse_synthetic_*
+  stapfile ():
+    privileged (false), synthetic (false) {}
+  void print (std::ostream& o) const;
 };
 ```
 
