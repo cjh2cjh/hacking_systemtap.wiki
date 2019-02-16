@@ -359,16 +359,24 @@ private: // nonterminals
   * this function was used to parse .stp files
   * based on current token, take different actions to construct the syntax tree, and stores it into an instance of 'stapfile'
   * there are such main different components in the language: 
-    * probe, probe point definition, probe point alias
-      * parsed probe points and probe aliases were stored in 'stapfile->probes' and 'stapfile->aliases'
+    * probe, probe definition, probe alias
+      * parsed probes and probe aliases were stored in 'stapfile->probes' and 'stapfile->aliases'
     * private, what's this?
-      * parsed probe points, functions and global variables were stored in 'stapfile->probes', 'stapfile->functions' and 'stapfile->globals'
+      * parsed probes, functions and global variables were stored in 'stapfile->probes', 'stapfile->functions' and 'stapfile->globals'
     * global, global variable definition
-      * parsed probe points and global variables were stored in 'stapfile->probes' and 'stapfile->globals'
+      * parsed probes and global variables were stored in 'stapfile->probes' and 'stapfile->globals'
     * function, auxiliary function definition
       * parsed functions were stored in 'stapfile->functions'
     * embedded C code
       * parsed embedded C code were stored in 'stapfile->embeds'
   * if error occured during parsing, it may try to eat tokens until keywords of 'probe', 'private', 'global', 'function' or '%{'(for embedded C code) occurs. This is called error recovery.
+
+* void parser::parse_probe (vector<probe *> & probe_ret, vector<probe_alias *> & alias_ret)
+  * parse concecutive probe points by 'parse_probe_points'
+  * probe definition has the format:
+    * probe PROBEPOINT [, PROBEPOINT] { [STMT ...] }
+  * probe alias has two formats:
+    * probe \<alias\> = \<probepoint\> { <prologue_stmts> }
+    * probe \<alias\> += \<probepoint\> { <epilogue_stmts> }
 
 [back to toc](#table-of-content)
