@@ -355,4 +355,13 @@ private: // nonterminals
 };
 ```
 
+* stapfile* parse()
+  * this function was used to parse .stp files
+  * based on current token, take different actions to construct the syntax tree, and stores it into an instance of 'stapfile'
+  * there are such main different components in the language: 
+    * probe, probe point definition, probe point alias
+    * private, what's this?
+    * global, global variable definition
+    * function, auxiliary function definition
+
 [back to toc](#table-of-content)
