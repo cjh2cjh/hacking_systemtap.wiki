@@ -388,4 +388,10 @@ private: // nonterminals
     * the parse alias names were stored in 'probe_alias->alias_names
     * the parsed probe points were stored in 'probe_alias->locations'
     * the parsed prologue or epilogue stmt was stored in 'probe_alias->body'
+
+* vector<probe_point*> parser::parse_probe_points()
+  * parse and expand components of a probe point by 'parse_components'
+  * probe points were sperated by ','
+  * if '}' or '{' or '=' or '+=' was meat, finished.
+
 [back to toc](#table-of-content)
