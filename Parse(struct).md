@@ -415,5 +415,11 @@ private: // nonterminals
   * 'probe_point->condition' stores the probe point condition.
 
 * vector<probe_point*> parser::parse_component()
+  * a component can be:
+    * concatenated by concecutive identifier tokens and '*' operator tokens and keyword tokens(think about '.return')
+    * or multiple probe points can be within brace '{}', and do brace expansion
+  * 'probe_point::component->functor' stores the content of the component
+  * 'probe_point::component->tok' points to the token of the component
+  * 'probe_point::component->arg' stores the content of the literal string within '()' of the component
 
 [back to toc](#table-of-content)
