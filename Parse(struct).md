@@ -378,5 +378,14 @@ private: // nonterminals
   * probe alias has two formats:
     * probe \<alias\> = \<probepoint\> { <prologue_stmts> }
     * probe \<alias\> += \<probepoint\> { <epilogue_stmts> }
-
+  * if it is parsing a probe definition:
+    * the 'probe' keyword token was stored in 'probe->tok'
+    * the parsed probe points was stored in 'probe->locations'
+    * the parsed probe stmt was stored in 'probe->body'
+  * if it is parsing a probe alias:
+    * 'probe_alias->epilogue' indicates whether the probe alias is prologue or epilogue
+    * the 'probe' keyword token was stored in 'probe_alias->tok'
+    * the parse alias names were stored in 'probe_alias->alias_names
+    * the parsed probe points were stored in 'probe_alias->locations'
+    * the parsed prologue or epilogue stmt was stored in 'probe_alias->body'
 [back to toc](#table-of-content)
