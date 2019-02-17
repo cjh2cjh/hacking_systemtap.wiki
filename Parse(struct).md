@@ -171,6 +171,7 @@ this class was used to scan script files including xxx.stpm, xxx.stp
 
 * token* scan ()
   * based on current char and do corresponding action to gather token string
+  * keyword take higher precedance over identifier
 
 * ate_comment
   * indicate that whether current token follows a comment
@@ -393,5 +394,26 @@ private: // nonterminals
   * parse and expand components of a probe point by 'parse_components'
   * probe points were sperated by ','
   * if '}' or '{' or '=' or '+=' was meat, finished.
+
+* vector<probe_point*> parser::parse_components()
+  * parse each component of a probe point by 'parse_component', since brace expansion('{}') can produce multiple components of probe points, so 'parse_component' may return multiple components.
+  * '?', '!', and probe point condition can only be placed after the last component of probe point
+  * '?' means the probe point can be optional, if the probe point failed to expand, no error occurred.
+  * '!' exclamation mark, what is this?
+  * 'if (expression)' probe point condition, only the expression was matched, the probe piont would be triggered.
+  * examples of probe point includes:
+    * kernel.function("foo")
+    * kernel.function("foo").return
+    * module{"ext3"}.function("ext3_*")
+    * kernel.function("no_such_function") ?
+    * syscall.*
+    * end
+    * timer.ms(5000)
+  * parsed components of a probe point was stored in 'probe_point->components'
+  * 'probe_point->optional' indicates whether the probe point is optional
+  * 'probe_point->sufficient' indicates whether the probe point was followed by '!'
+  * 'probe_point->condition' stores the probe point condition.
+
+* vector<probe_point*> parser::parse_component()
 
 [back to toc](#table-of-content)
