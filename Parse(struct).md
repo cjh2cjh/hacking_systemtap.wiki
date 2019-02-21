@@ -448,4 +448,10 @@ private: // nonterminals
   * 'try_block->catch_error_var' stores the name of the identifier in the catch clause
   * 'try_block->catch_block' stores the statement block in the catch clause
 
+* if_statement* parser::parse_if_statement ()
+  * the form is: if (expression) statement [else statement]
+  * 'if_statement->condition' stores the expression in the if clause
+  * 'if_statement->thenblock' stores the statement in the then clause
+  * 'if_statement->elseblock' stores the statement in the else clause
+
 [back to toc](#table-of-content)
