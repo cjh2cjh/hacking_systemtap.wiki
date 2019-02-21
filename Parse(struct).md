@@ -462,4 +462,11 @@ private: // nonterminals
   * 'for_loop->incr' stores the expression statement in the incr clause
   * 'for_loop->block' store the statement in the loop body
 
+* foreach_loop* parser::parse_foreach_loop ()
+  * form1 is: foreach (VAR[+/-] in ARRAY) STMT
+  * form2 is: foreach ([VAR1, VAR2, ...] in ARRAY) STMT
+  * form3 is: foreach (VAR = [VAR1, VAR2, ...] in ARRAY) STMT
+  * form4 is: foreach (VAR in ARRAY limit EXP) STMT
+
+
 [back to toc](#table-of-content)
