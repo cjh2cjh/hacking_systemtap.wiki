@@ -441,4 +441,11 @@ private: // nonterminals
     * next statement, form is 'next ...'
     * expression statement, form is 'operator/identifier/number/string/embedded code ...'
 
+* try_block* parser::parse_try_block ()
+  * the form is: try {statements} catch (identifier) {statements}
+  * or another form is: try {statements} catch {statements}
+  * 'try_block->try_block' stores the statement block in the try clause
+  * 'try_block->catch_error_var' stores the name of the identifier in the catch clause
+  * 'try_block->catch_block' stores the statement block in the catch clause
+
 [back to toc](#table-of-content)
