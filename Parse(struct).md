@@ -422,4 +422,8 @@ private: // nonterminals
   * 'probe_point::component->tok' points to the token of the component
   * 'probe_point::component->arg' stores the content of the literal string within '()' of the component
 
+* block* parser::parse_stmt_block ()
+  * 'block->statements' stores parsed statements
+  * 'block->tok' stores the start token of the block which is '{' token
+
 [back to toc](#table-of-content)
