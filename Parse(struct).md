@@ -433,6 +433,7 @@ private: // nonterminals
     * try block, form is 'try ...'
     * if statement, form is 'if ...'
     * for loop, form is 'for ...'
+    * foreach loop, form is 'foreach ...'
     * while loop, form is 'while ...'
     * return statement, form is 'return ...'
     * delete statement, form is 'delete ...'
@@ -453,5 +454,12 @@ private: // nonterminals
   * 'if_statement->condition' stores the expression in the if clause
   * 'if_statement->thenblock' stores the statement in the then clause
   * 'if_statement->elseblock' stores the statement in the else clause
+
+* for_loop* parser::parse_for_loop ()
+  * the form is: for (expression statement; expression; expression statement) statement
+  * 'for_loop->init' stores the expression statement in init clause
+  * 'for_loop->cond' stores the expression in the condition clause
+  * 'for_loop->incr' stores the expression statement in the incr clause
+  * 'for_loop->block' store the statement in the loop body
 
 [back to toc](#table-of-content)
