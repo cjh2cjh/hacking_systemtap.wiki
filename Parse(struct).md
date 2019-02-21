@@ -426,4 +426,19 @@ private: // nonterminals
   * 'block->statements' stores parsed statements
   * 'block->tok' stores the start token of the block which is '{' token
 
+* statement* parser::parse_statement ()
+  * kinds of statements include:
+    * null statement, includes only one ';'
+    * statement block, form is '{...}'
+    * try block, form is 'try ...'
+    * if statement, form is 'if ...'
+    * for loop, form is 'for ...'
+    * while loop, form is 'while ...'
+    * return statement, form is 'return ...'
+    * delete statement, form is 'delete ...'
+    * break statement, form is 'break ...'
+    * continue statement, form is 'continue ...'
+    * next statement, form is 'next ...'
+    * expression statement, form is 'operator/identifier/number/string/embedded code ...'
+
 [back to toc](#table-of-content)
