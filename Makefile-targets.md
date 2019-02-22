@@ -8,5 +8,5 @@
 * 'Makefile' in 'stapbpf' subdir
 * ['Makefile' in 'stapdyn' subdir](https://github.com/cjh2cjh/hacking_systemtap/wiki/Targets-in-the-Makefile-within-stapdyn-subdir)
 * 'Makefile' in 'stap-exporter' subdir
-* 'Makefile' in 'staprun' subdir
+* ['Makefile' in 'staprun' subdir](https://github.com/cjh2cjh/hacking_systemtap/wiki/Targets-in-the-Makefile-within-staprun-subdir)
 * 'Makefile' in 'testsuite' subdir
