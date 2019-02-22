@@ -3,6 +3,8 @@
   * [all](#all)
   * [stap](#stapEXEEXT)
   * [stapvirt](#stapvirtexeext)
+  * [stap-sign-module](#stap-sign-moduleEXEEXT)
+  * [stap-serverd](#stap-serverdEXEEXT)
 * [note](#note)
 
 ## all
@@ -19,8 +21,8 @@
       * $(top_builddir)/config.status
     * [stap$(EXEEXT)](#stapexeext)
     * [stapvirt$(EXEEXT)](#stapvirtexeext)
-    * stap-sign-module$(EXEEXT)
-    * stap-serverd$(EXEEXT)
+    * [stap-sign-module$(EXEEXT)](#stap-sign-moduleEXEEXT)
+    * [stap-serverd$(EXEEXT)](#stap-serverdEXEEXT)
     * [stap-report](#stap-report)
     * dtrace
       * $(top_builddir)/config.status
@@ -143,6 +145,32 @@
 ## stapvirt$(EXEEXT)
 * stapvirt-stapvirt.$(OBJEXT)
   * stapvirt.c
+
+[back to toc](#table-of-content)
+
+## stap-sign-module$(EXEEXT)
+* stap_sign_module-stap-sign-module.$(OBJEXT)
+  * stap-sign-module.cxx
+* stap_sign_module-nsscommon.$(OBJEXT)
+  * nsscommon.cxx
+* stap_sign_module-util.$(OBJEXT)
+  * util.cxx
+
+[back to toc](#table-of-content)
+
+## stap-serverd$(EXEEXT)
+* stap_serverd-stap-serverd.$(OBJEXT)
+  * stap-serverd.cxx
+* stap_serverd-cscommon.$(OBJEXT)
+  * cscommon.cxx
+* stap_serverd-util.$(OBJEXT)
+  * util.cxx
+* stap_serverd-privilege.$(OBJEXT)
+  * privilege.cxx
+* stap_serverd-nsscommon.$(OBJEXT)
+  * nsscommon.cxx
+* stap_serverd-cmdline.$(OBJEXT)
+  * cmdline.cxx
 
 [back to toc](#table-of-content)
 
