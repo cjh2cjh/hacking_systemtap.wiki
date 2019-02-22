@@ -40,7 +40,7 @@
           * $(EXAMPLE_SOURCE_DIR)/*/*.meta
   * all in 'Makefile' in 'java' subdir
   * all in 'Makefile' in 'python' subdir
-  * all in 'Makefile' in 'stapdyn' subdir
+  * [all in 'Makefile' in 'stapdyn' subdir](https://github.com/cjh2cjh/hacking_systemtap/wiki/Targets-in-the-Makefile-within-stapdyn-subdir#all)
   * all in 'Makefile' in 'staprun' subdir
   * all in 'Makefile' in 'stapbpf' subdir
   * all in 'Makefile' in 'doc' subdir
