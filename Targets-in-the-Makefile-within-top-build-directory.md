@@ -2,6 +2,7 @@
 * targets
   * [all](#all)
   * [stap](#stapEXEEXT)
+  * [stapvirt](#stapvirtexeext)
 * [note](#note)
 
 ## all
@@ -16,7 +17,10 @@
     * Makefile
       * $(srcdir)/Makefile.in
       * $(top_builddir)/config.status
-    * stap$(EXEEXT)
+    * [stap$(EXEEXT)](#stapexeext)
+    * [stapvirt$(EXEEXT)](#stapvirtexeext)
+    * stap-sign-module$(EXEEXT)
+    * stap-serverd$(EXEEXT)
     * [stap-report](#stap-report)
     * dtrace
       * $(top_builddir)/config.status
@@ -132,6 +136,13 @@
   * bpf-translate.cxx
 * stap-bpf-opt.$(OBJEXT)
   * bpf-opt.cxx
+* lib-elfutils/libdw.so
+
+[back to toc](#table-of-content)
+
+## stapvirt$(EXEEXT)
+* stapvirt-stapvirt.$(OBJEXT)
+  * stapvirt.c
 
 [back to toc](#table-of-content)
 
