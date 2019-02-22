@@ -1,6 +1,7 @@
 # table of content
 * targets
   * [all](#all)
+  * [stap](#stapEXEEXT)
 * [note](#note)
 
 ## all
@@ -18,10 +19,14 @@
     * stap$(EXEEXT)
     * [stap-report](#stap-report)
     * dtrace
-    * stap-env
-    * sdt_types.h
-    * includes/sys/sdt.h
+      * $(top_builddir)/config.status
+      * $(srcdir)/dtrace.in
+    * [stap-env](#stap-env)
+    * [sdt_types.h](#sdt_typesh)
+    * [includes/sys/sdt.h](#includessyssdth)
     * includes/sys/sdt-config.h
+      * $(top_builddir)/config.status
+      * $(top_srcdir)/includes/sys/sdt-config.h.in
     * config.h
     * all-local
       * example_index
@@ -40,8 +45,107 @@
 
 [back to toc](#table-of-content)
 
+## stap$(EXEEXT)
+* stap-main.$(OBJEXT)
+  * main.cxx
+* stap-session.$(OBJEXT)
+  * session.cxx
+* stap-parse.$(OBJEXT)
+  * parse.cxx
+* stap-staptree.$(OBJEXT)
+  * staptree.cxx
+* stap-elaborate.$(OBJEXT)
+  * elaborate.cxx
+* stap-translate.$(OBJEXT)
+  * translate.cxx
+* stap-tapsets.$(OBJEXT)
+  * tapsets.cxx
+* stap-buildrun.$(OBJEXT)
+  * buildrun.cxx
+* stap-loc2stap.$(OBJEXT)
+  * loc2stap.cxx
+* stap-hash.$(OBJEXT)
+  * hash.cxx
+* stap-mdfour.$(OBJEXT)
+  * mdfour.cxx
+* stap-cache.$(OBJEXT)
+  * cache.cxx
+* stap-util.$(OBJEXT)
+  * util.cxx
+* stap-coveragedb.$(OBJEXT)
+  * coveragedb.cxx
+* stap-dwarf_wrappers.$(OBJEXT)
+  * dwarf_wrappers.cxx
+* stap-tapset-been.$(OBJEXT)
+  * tapset-been.cxx
+* stap-tapset-procfs.$(OBJEXT)
+  * tapset-procfs.cxx
+* stap-tapset-timers.$(OBJEXT)
+  * tapset-timers.cxx
+* stap-tapset-netfilter.$(OBJEXT)
+  * tapset-netfilter.cxx
+* stap-tapset-perfmon.$(OBJEXT)
+  * tapset-perfmon.cxx
+* stap-tapset-mark.$(OBJEXT)
+  * tapset-mark.cxx
+* stap-tapset-itrace.$(OBJEXT)
+  * tapset-itrace.cxx
+* stap-tapset-utrace.$(OBJEXT)
+  * tapset-utrace.cxx
+* stap-task_finder.$(OBJEXT)
+  * task_finder.cxx
+* stap-dwflpp.$(OBJEXT)
+  * dwflpp.cxx
+* stap-rpm_finder.$(OBJEXT)
+  * rpm_finder.cxx
+* stap-setupdwfl.$(OBJEXT)
+  * setupdwfl.cxx
+* stap-remote.$(OBJEXT)
+  * remote.cxx
+* stap-privilege.$(OBJEXT)
+  * privilege.cxx
+* stap-cmdline.$(OBJEXT)
+  * cmdline.cxx
+* stap-tapset-dynprobe.$(OBJEXT)
+  * tapset-dynprobe.cxx
+* stap-tapset-method.$(OBJEXT)
+  * tapset-method.cxx
+* stap-translator-output.$(OBJEXT)
+  * translator-output.cxx
+* stap-stapregex.$(OBJEXT)
+  * stapregex.cxx
+* stap-stapregex-tree.$(OBJEXT)
+  * stapregex-tree.cxx
+* stap-stapregex-parse.$(OBJEXT)
+  * stapregex-parse.cxx
+* stap-stapregex-dfa.$(OBJEXT)
+  * stapregex-dfa.cxx
+* stap-stringtable.$(OBJEXT)
+  * stringtable.cxx
+* stap-tapset-python.$(OBJEXT)
+  * tapset-python.cxx
+* stap-bpf-base.$(OBJEXT)
+  * bpf-base.cxx
+* stap-bpf-bitset.$(OBJEXT)
+  * bpf-bitset.cxx
+* stap-bpf-translate.$(OBJEXT)
+  * bpf-translate.cxx
+* stap-bpf-opt.$(OBJEXT)
+  * bpf-opt.cxx
+
+[back to toc](#table-of-content)
+
 # note
 ## stap-report
+this file is in the src dir
+
+## stap-env
+this file is in the src dir
+
+## sdt_types.h
+this file is in the src dir
+
+## includes/sys/sdt.h
 this file is in the src dir
 
 [back to toc](#table-of-content)
